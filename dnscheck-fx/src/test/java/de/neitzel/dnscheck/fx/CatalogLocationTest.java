@@ -5,6 +5,7 @@ import de.neitzel.dnscheck.fx.model.CatalogSession;
 import de.neitzel.dnscheck.fx.view.CatalogController;
 import de.neitzel.fx.view.LoadedView;
 import de.neitzel.fx.view.ViewLoader;
+import de.neitzel.fx.view.ViewModelContext;
 import de.neitzel.injection.ApplicationContext;
 import javafx.application.Platform;
 import javafx.scene.control.*;
@@ -496,7 +497,7 @@ class CatalogLocationTest {
             CatalogSession session = new CatalogSession();
             session.setDirectory(directoryA.toString());
             desk.prepare(session, context);
-            LoadedView view = ViewLoader.load(CatalogController.class.getResource("Catalog.fxml"), session, context);
+            LoadedView view = ViewLoader.loadWithDependencies(CatalogController.class.getResource("Catalog.fxml"), session, DnsCheckViews.dependencies(context), new ViewModelContext());
             Stage stage = new Stage();
             stage.setScene(new javafx.scene.Scene(view.getRoot(), 1200, 800));
             stage.show();

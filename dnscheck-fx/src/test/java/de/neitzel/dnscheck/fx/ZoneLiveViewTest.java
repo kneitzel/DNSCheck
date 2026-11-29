@@ -275,8 +275,11 @@ class ZoneLiveViewTest {
             assertFalse(f.view().getRoot().lookup("#nameserverField").isDisabled());return null;});
         f.files().response.complete(live());
         onFx(()->{
-            var menu=(MenuButton)f.table().lookupAll(".menu-button").stream().filter(MenuButton.class::isInstance).findFirst().orElseThrow();
-            menu.getItems().stream().filter(item->"Reset setup".equals(item.getText())).findFirst().orElseThrow().fire();return null;
+            f.table().lookupAll(".menu-button").stream()
+                    .filter(MenuButton.class::isInstance).map(MenuButton.class::cast)
+                    .flatMap(menu -> menu.getItems().stream())
+                    .filter(item -> "Reset setup".equals(item.getText())).findFirst().orElseThrow().fire();
+            return null;
         });
         assertTrue(f.loaded().await(5,TimeUnit.SECONDS));
         assertEquals(1,f.files().reads.get());
@@ -555,7 +558,7 @@ class ZoneLiveViewTest {
             gridConfigurations.add(configuration);
             desk.setGridConfiguration(configuration);
             CatalogSession session = new CatalogSession(); session.setDirectory(temp.toString()); desk.prepare(session, context);
-            LoadedView view = ViewLoader.load(CatalogController.class.getResource("Catalog.fxml"), session, context);
+            LoadedView view = ViewLoader.loadWithDependencies(CatalogController.class.getResource("Catalog.fxml"), session, DnsCheckViews.dependencies(context), new ViewModelContext());
             var stage = new javafx.stage.Stage();
             stage.setScene(new Scene(view.getRoot(), 1200, 800));
             stage.show();

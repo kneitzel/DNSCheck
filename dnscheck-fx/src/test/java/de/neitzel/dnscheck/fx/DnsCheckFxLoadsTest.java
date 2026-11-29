@@ -8,6 +8,7 @@ import de.neitzel.dnscheck.fx.view.CatalogController;
 import de.neitzel.dnscheck.fx.view.ZoneController;
 import de.neitzel.fx.view.LoadedView;
 import de.neitzel.fx.view.ViewLoader;
+import de.neitzel.fx.view.ViewModelContext;
 import de.neitzel.injection.ApplicationContext;
 import javafx.application.Platform;
 import javafx.scene.Node;
@@ -80,8 +81,8 @@ class DnsCheckFxLoadsTest {
             session.setOutcome("");
             desk.prepare(session, context);
 
-            LoadedView catalog = ViewLoader.load(
-                    CatalogController.class.getResource("Catalog.fxml"), session, context);
+            LoadedView catalog = ViewLoader.loadWithDependencies(
+                    CatalogController.class.getResource("Catalog.fxml"), session, DnsCheckViews.dependencies(context), new ViewModelContext());
             new javafx.scene.Scene(catalog.getRoot(), 1200, 800);
             catalog.getRoot().applyCss();
             catalog.getRoot().layout();
@@ -102,7 +103,7 @@ class DnsCheckFxLoadsTest {
             editor.getRecords().add(record);
             desk.edit(editor);
 
-            LoadedView zone = ViewLoader.load(ZoneController.class.getResource("Zone.fxml"), editor, context);
+            LoadedView zone = ViewLoader.loadWithDependencies(ZoneController.class.getResource("Zone.fxml"), editor, DnsCheckViews.dependencies(context), new ViewModelContext());
             var table = (de.neitzel.fx.view.DataGrid<?, ?>) zone.getRoot().lookup("#recordTable");
             records.set(table);
             assertSame(editor.getRecordRows(), table.getItems(), "Merged rows must be bound to the declared grid");

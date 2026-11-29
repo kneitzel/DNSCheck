@@ -4,6 +4,7 @@ import de.neitzel.dnscheck.fx.model.CatalogSession;
 import de.neitzel.dnscheck.fx.view.CatalogController;
 import de.neitzel.fx.view.LoadedView;
 import de.neitzel.fx.view.ViewLoader;
+import de.neitzel.fx.view.ViewModelContext;
 import de.neitzel.injection.ApplicationContext;
 import javafx.application.Application;
 import de.neitzel.fx.i18n.LanguageMenu;
@@ -56,11 +57,12 @@ public class DnsCheckFxApp extends Application {
         Desk desk = context.getComponent(Desk.class);
         desk.setGridConfiguration(de.neitzel.gson.grid.GridSetupFiles.forApplication("DNSCheck"));
         desk.prepare(session(settings), context);
-        LoadedView loaded = ViewLoader.load(
-                CatalogController.class.getResource("Catalog.fxml"), desk.catalog(), context);
+        LoadedView loaded = ViewLoader.loadWithDependencies(
+                CatalogController.class.getResource("Catalog.fxml"), desk.catalog(), DnsCheckViews.dependencies(context), new ViewModelContext());
         stage.setTitle("DNSCheck");
         stage.getIcons().add(new Image(DnsCheckFxApp.class.getResource("/icon.png").toExternalForm()));
         stage.setScene(new Scene(loaded.getRoot()));
+        stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, event -> loaded.close());
         stage.show();
         context.getComponent(CatalogController.class).start(stage);
     }

@@ -1,5 +1,6 @@
 package de.neitzel.dnscheck.fx.view;
 
+import de.neitzel.dnscheck.fx.DnsCheckViews;
 import de.neitzel.fx.i18n.LanguageMenu;
 import de.neitzel.fx.i18n.Messages;
 import de.neitzel.dnscheck.fx.Attributes;
@@ -15,6 +16,7 @@ import de.neitzel.dnscheck.fx.model.CatalogEntryModel;
 import de.neitzel.fx.docking.*;
 import de.neitzel.fx.view.HasViewModel;
 import de.neitzel.fx.view.ViewLoader;
+import de.neitzel.fx.view.ViewModelContext;
 import de.neitzel.fx.view.ViewModel;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -584,7 +586,7 @@ public class CatalogController implements HasViewModel {
         try {
             var model = zoneFiles.open(desk.requireLoadedDirectory(), entry);
             desk.edit(model);
-            var view = ViewLoader.load(ZoneController.class.getResource("Zone.fxml"), model, tabContext);
+            var view = ViewLoader.loadWithDependencies(ZoneController.class.getResource("Zone.fxml"), model, DnsCheckViews.dependencies(tabContext), new ViewModelContext());
             var editor = (ZoneController) view.getRoot().getUserData();
             editor.setStatus(this::showAction);
             editor.refreshKeys(imports.keyFiles(workingFolder));
@@ -600,7 +602,11 @@ public class CatalogController implements HasViewModel {
             });
             Runnable remove = () -> {
                 editors.remove(id, editor);
-                editor.disposed();
+                try {
+                    view.close();
+                } finally {
+                    editor.disposed();
+                }
             };
             dockable.setOnClosed(remove);
             dockable.setOnDiscarded(remove);
