@@ -536,7 +536,7 @@ public class CatalogController implements HasViewModel {
     /**
      * Shows an inactive menu item when recent folders cannot be listed.
      *
-     * @param text text supplied to the operation
+     * @param text message replacing unavailable history entries
      */
     private void recentPlaceholder(String text) {
         MenuItem item = new MenuItem(text);
@@ -575,7 +575,7 @@ public class CatalogController implements HasViewModel {
     /**
      * Creates a dockable zone view for the given catalog identity.
      *
-     * @param id identifier used to look up the requested entry
+     * @param id stable docking identity for the editor tab
      * @param entry local catalog row for the selected zone
      * @return dockable view for the selected zone
      */
@@ -735,7 +735,7 @@ public class CatalogController implements HasViewModel {
     /**
      * Records catalog feedback for display.
      *
-     * @param text text supplied to the operation
+     * @param text catalog diagnostic to display
      */
     private void note(String text) {
         status = text;
@@ -745,7 +745,7 @@ public class CatalogController implements HasViewModel {
     /**
      * Sets feedback describing the most recent user action.
      *
-     * @param text text supplied to the operation
+     * @param text latest action result for the status area
      */
     private void showAction(String text) {
         actionStatus = text;

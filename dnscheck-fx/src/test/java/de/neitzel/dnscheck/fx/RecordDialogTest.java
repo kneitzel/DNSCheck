@@ -127,7 +127,7 @@ class RecordDialogTest {
      * Finds a checkbox by its FXML or CSS identifier.
      *
      * @param dialog dialog being inspected or updated
-     * @param id identifier used to look up the requested entry
+     * @param id identifier of the checkbox to find
      * @return checkbox found in the fixture
      */
     private static CheckBox box(RecordDialog dialog, String id) { return (CheckBox) dialog.getDialogPane().lookup("#" + id); }
@@ -135,7 +135,7 @@ class RecordDialogTest {
      * Finds a dialog button by its identifier.
      *
      * @param dialog dialog being inspected or updated
-     * @param id identifier used to look up the requested entry
+     * @param id identifier of the dialog button to find
      * @return button found in the fixture
      */
     private static Button button(RecordDialog dialog, String id) {
@@ -146,7 +146,7 @@ class RecordDialogTest {
      * Executes dialog interaction on the FX thread and returns its result.
      *
      * @param <T> value type carried by the operation
-     * @param action operation to invoke when the action is confirmed
+     * @param action operation to perform on the JavaFX thread
      * @return result of the FX-thread action
      * @throws Exception if the fixture cannot be initialized or the desktop operation fails
      */

@@ -43,8 +43,8 @@ class RecordMutationTest {
     /**
      * Builds an expected record for a name, value and TTL policy.
      *
-     * @param name name used to identify the current entry
-     * @param value input value to validate or convert
+     * @param name DNS owner name for the test record
+     * @param value expected record data
      * @param ttl time-to-live value or policy for this record
      * @return expected record with the given data
      */

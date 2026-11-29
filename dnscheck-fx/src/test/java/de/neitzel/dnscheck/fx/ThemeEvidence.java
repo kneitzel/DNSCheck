@@ -61,7 +61,7 @@ final class ThemeEvidence {
      *
      * @param label display label for the measured control or setting
      * @param node JavaFX node to configure or inspect
-     * @param target destination for the operation
+     * @param target minimum required contrast ratio
      */
     static void check(String label, Labeled node, double target) {
         Color foreground = (Color) node.getTextFill(), back = background(node);
@@ -80,7 +80,7 @@ final class ThemeEvidence {
      * @param label display label for the measured control or setting
      * @param foreground foreground color used for contrast measurement
      * @param back background color used for contrast measurement
-     * @param target destination for the operation
+     * @param target minimum required contrast ratio
      */
     static void paint(String label, Color foreground, Color back, double target) {
         double a = luminance(foreground), b = luminance(back);
@@ -92,7 +92,7 @@ final class ThemeEvidence {
     /**
      * Captures the rendered root as a named evidence image.
      *
-     * @param name name used to identify the current entry
+     * @param name basename of the rendered evidence image
      * @param root root node of the view under inspection
      * @throws Exception if the fixture cannot be initialized or the desktop operation fails
      */

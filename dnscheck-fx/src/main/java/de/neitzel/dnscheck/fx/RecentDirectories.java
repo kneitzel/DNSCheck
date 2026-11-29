@@ -64,7 +64,7 @@ public class RecentDirectories {
     /**
      * Uses an absolute path override when available and otherwise the fallback.
      *
-     * @param value input value to validate or convert
+     * @param value environment override for the settings directory
      * @param fallback default used when no valid override is available
      * @return absolute override or fallback path
      */
@@ -159,7 +159,7 @@ public class RecentDirectories {
     /**
      * Updates the preferred palette while retaining unrelated settings.
      *
-     * @param id identifier used to look up the requested entry
+     * @param id palette identifier to persist
      * @throws IOException if the settings document cannot be read or written
      */
     public synchronized void rememberTheme(String id) throws IOException {
@@ -210,7 +210,7 @@ public class RecentDirectories {
     /**
      * Resolves a stored entry only when it still names an accessible directory.
      *
-     * @param value input value to validate or convert
+     * @param value persisted directory path to check
      * @return existing local directory if the entry resolves to one
      */
     private static Optional<Path> existingDirectory(String value) {

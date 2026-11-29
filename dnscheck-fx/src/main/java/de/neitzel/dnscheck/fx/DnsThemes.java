@@ -109,7 +109,7 @@ public final class DnsThemes implements AutoCloseable {
     /**
      * Applies the requested palette and records a successful selection.
      *
-     * @param id identifier used to look up the requested entry
+     * @param id requested palette identifier
      * @return whether theme selection succeeded
      */
     public boolean select(String id) {

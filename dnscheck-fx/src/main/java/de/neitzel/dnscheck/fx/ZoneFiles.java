@@ -125,7 +125,7 @@ public class ZoneFiles {
      * Validate and canonicalize one edited record without accessing the network.
      *
      * @param zone DNS zone to read, edit or reconcile
-     * @param record live DNS record involved in the change
+     * @param record proposed expected record or removal marker to validate
      * @return validated record specification
      * @throws IOException if the required local definition or key cannot be accessed or parsed
      */
@@ -203,7 +203,7 @@ public class ZoneFiles {
      *
      * @param request confirmed record edit and its selected destinations
      * @param replacement proposed record specification
-     * @param live observed authoritative records
+     * @param live authoritative zone snapshot used to plan the mutation
      * @return changes needed to apply the selected edit
      */
     private static List<PlannedChange> plan(RecordChange request, RecordSpec replacement, LiveZone live) {
@@ -248,7 +248,7 @@ public class ZoneFiles {
     /**
      * Builds one planned DNS operation with the appropriate TTL.
      *
-     * @param action operation to invoke when the action is confirmed
+     * @param action DNS update action to perform
      * @param record live DNS record involved in the change
      * @param ttl time-to-live value or policy for this record
      * @return planned DNS update
@@ -278,7 +278,7 @@ public class ZoneFiles {
      * Records persisted intent and the outcome of an optional live DNS update.
      *
      * @param definition local zone definition used for this operation
-     * @param live observed authoritative records
+     * @param live live zone snapshot associated with the result
      * @param onlineAttempted whether the live update was attempted
      * @param onlineApplied whether the requested DNS update succeeded
      * @param message diagnostic or progress text shown to the operator

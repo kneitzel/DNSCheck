@@ -107,7 +107,7 @@ public class ZoneController implements HasViewModel {
     /**
      * Sets the destination for user-visible status updates.
      *
-     * @param status status information associated with the operation
+     * @param status callback receiving editor status updates
      */
     void setStatus(java.util.function.Consumer<String> status) { this.status = status; }
 
@@ -133,8 +133,8 @@ public class ZoneController implements HasViewModel {
      * Sets a localized accessible label and graphical icon on a button.
      *
      * @param button control to configure
-     * @param text text supplied to the operation
-     * @param path path to the icon resource
+     * @param text accessible description of the action
+     * @param path vector path used to draw the button icon
      */
     private void icon(Button button, String text, String path) {
         var graphic = new javafx.scene.shape.SVGPath();
@@ -316,7 +316,7 @@ public class ZoneController implements HasViewModel {
     /**
      * Builds the dialog for a new or existing grid row.
      *
-     * @param row record row or form position to present
+     * @param row row to edit, or null when creating a new record
      * @return initialized record dialog
      */
     protected RecordDialog dialog(RecordRow row) {
@@ -326,7 +326,7 @@ public class ZoneController implements HasViewModel {
     /**
      * Shows the record dialog and applies a confirmed edit.
      *
-     * @param row record row or form position to present
+     * @param row record to display or edit
      */
     private void showRecord(RecordRow row) {
         if (editor.isApplying()) return;

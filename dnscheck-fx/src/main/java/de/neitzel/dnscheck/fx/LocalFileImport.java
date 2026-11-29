@@ -94,7 +94,7 @@ public final class LocalFileImport {
     /**
      * Derives a suggested key filename from pasted BIND key text.
      *
-     * @param text text supplied to the operation
+     * @param text pasted BIND key definition
      * @return suggested local key filename
      */
     public String keyName(String text) {
@@ -111,7 +111,7 @@ public final class LocalFileImport {
      *
      * @param directory local folder containing zone definitions and keys
      * @param filename local filename, relative to the selected folder
-     * @param text text supplied to the operation
+     * @param text BIND key text to validate before installation
      * @return validated pending import
      * @throws IOException if validation fails or the local file operation cannot complete
      */
@@ -156,7 +156,7 @@ public final class LocalFileImport {
      * @param directory local folder containing zone definitions and keys
      * @param zone DNS zone to read, edit or reconcile
      * @param nameserver authoritative server used to read or reconcile the zone
-     * @param key TSIG key or local key reference used for the operation
+     * @param key selected TSIG key filename in this folder
      * @throws IOException if validation fails or the local file operation cannot complete
      */
     public void createZone(Path directory, String zone, String nameserver, String key) throws IOException {
@@ -191,7 +191,7 @@ public final class LocalFileImport {
     /**
      * Normalizes the proposed zone name and checks its DNS syntax.
      *
-     * @param value input value to validate or convert
+     * @param value proposed zone name
      * @return validated zone name
      * @throws IOException if validation fails or the local file operation cannot complete
      */
@@ -204,7 +204,7 @@ public final class LocalFileImport {
     /**
      * Parses the supplied text to verify that it describes a TSIG key.
      *
-     * @param text text supplied to the operation
+     * @param text BIND TSIG key text to parse
      * @throws IOException if validation fails or the local file operation cannot complete
      */
     private void validateKey(String text) throws IOException {
@@ -221,7 +221,7 @@ public final class LocalFileImport {
      * Checks whether a named local file contains a usable TSIG key.
      *
      * @param directory local folder containing zone definitions and keys
-     * @param name name used to identify the current entry
+     * @param name local key filename to validate
      * @return whether the directory contains a valid named key
      */
     private static boolean validKey(LocalZoneDirectory directory, String name) {
@@ -236,7 +236,7 @@ public final class LocalFileImport {
     /**
      * Validates an import filename and its required extension.
      *
-     * @param value input value to validate or convert
+     * @param value requested destination filename
      * @param suffix required filename ending
      * @return validated filename with the expected suffix
      */
@@ -251,7 +251,7 @@ public final class LocalFileImport {
     /**
      * Rejects path traversal and accepts only a single local filename.
      *
-     * @param name name used to identify the current entry
+     * @param name proposed local filename
      * @return validated single-component filename
      */
     private static String localFilename(String name) {

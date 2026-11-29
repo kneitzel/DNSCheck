@@ -117,7 +117,7 @@ final class ZoneRecordGrid implements AutoCloseable {
     /**
      * Converts a merged record into a selectable grid result row.
      *
-     * @param row record row or form position to present
+     * @param row merged record row to format for display
      * @param grid table used for merged record data
      * @param open callback that opens a record from the grid
      * @return grid row including its record-opening action

@@ -16,7 +16,7 @@ class ScopedStoragePathsTest {
     /**
      * A zone name resolves to the JSON zone definition inside the owner folder.
      *
-     * @param root root node of the view under inspection
+     * @param root isolated storage root used to verify path containment
      */
     @Test
     void resolvesZoneDefinitionPath(@TempDir Path root) {
@@ -28,7 +28,7 @@ class ScopedStoragePathsTest {
     /**
      * A scoped key path resolves to the key file inside the owner folder.
      *
-     * @param root root node of the view under inspection
+     * @param root isolated storage root used to verify path containment
      */
     @Test
     void resolvesScopedKeyPath(@TempDir Path root) {
@@ -40,7 +40,7 @@ class ScopedStoragePathsTest {
     /**
      * A key path that omits the owner folder is rejected.
      *
-     * @param root root node of the view under inspection
+     * @param root isolated storage root used to verify path containment
      */
     @Test
     void rejectsKeyPathWithoutOwnerFolder(@TempDir Path root) {
@@ -50,7 +50,7 @@ class ScopedStoragePathsTest {
     /**
      * A scoped key path that climbs out of the keys directory is rejected.
      *
-     * @param root root node of the view under inspection
+     * @param root isolated storage root used to verify path containment
      */
     @Test
     void rejectsTraversalInScopedKeyPath(@TempDir Path root) {
@@ -60,7 +60,7 @@ class ScopedStoragePathsTest {
     /**
      * A zone name that climbs out of the owner folder is rejected.
      *
-     * @param root root node of the view under inspection
+     * @param root isolated storage root used to verify path containment
      */
     @Test
     void rejectsTraversalViaZoneName(@TempDir Path root) {

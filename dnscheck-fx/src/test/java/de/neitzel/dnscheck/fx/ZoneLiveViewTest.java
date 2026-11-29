@@ -364,7 +364,7 @@ class ZoneLiveViewTest {
      *
      * @param configuration preference storage used by this instance
      * @param fail switch controlling a simulated persistence failure
-     * @param store whether to persist the edit in the local zone definition
+     * @param store JSON grid-setup store receiving persistence operations
      */
     private record FailureConfiguration(GridApplicationConfiguration configuration,java.util.concurrent.atomic.AtomicBoolean fail,
                                         de.neitzel.gson.grid.JsonGridSetupStore store) {}
@@ -387,7 +387,7 @@ class ZoneLiveViewTest {
      * Locates a button with the specified label inside a dialog pane.
      *
      * @param pane dialog pane containing the action buttons
-     * @param text text supplied to the operation
+     * @param text visible button label
      * @return matching dialog button
      */
     private static Button button(DialogPane pane,String text){
@@ -495,7 +495,7 @@ class ZoneLiveViewTest {
      * @param table grid displaying the merged records
      * @param items displayed record rows captured before changing theme
      * @param selected selected row retained by the fixture
-     * @param themes application theme controller
+     * @param themes theme selection menu exercised by the fixture
      * @param dialog dialog being inspected or updated
      */
     private record ThemeState(javafx.scene.Parent root, TextField field, DataGrid<String, RecordRow> table,
@@ -609,7 +609,7 @@ class ZoneLiveViewTest {
      * Selects the specified row in the zone-record grid.
      *
      * @param table grid displaying the merged records
-     * @param selected selected row retained by the fixture
+     * @param selected record row to select in the fixture
      */
     private static void select(DataGrid<String, RecordRow> table, RecordRow selected) {
         table.select(table.stateProperty().get().result().rows().stream()
@@ -647,7 +647,7 @@ class ZoneLiveViewTest {
      * Runs an action on the JavaFX thread and propagates its result.
      *
      * @param <T> value type carried by the operation
-     * @param action operation to invoke when the action is confirmed
+     * @param action operation to perform on the JavaFX thread
      * @return result of the FX-thread action
      * @throws Exception if the fixture cannot be initialized or the desktop operation fails
      */
@@ -662,8 +662,8 @@ class ZoneLiveViewTest {
      * @param view loaded desktop view
      * @param files service used to access zone definitions
      * @param table grid displaying the merged records
-     * @param status status information associated with the operation
-     * @param loaded result of loading the local folder or view
+     * @param status status control displayed by the view
+     * @param loaded completion signal observed by the live-zone fixture
      */
     private record Fixture(ApplicationContext context, Desk desk, LoadedView view, DeferredFiles files,
                            DataGrid<String, RecordRow> table, Label status, CountDownLatch loaded) {}

@@ -35,7 +35,7 @@ final class FolderDialogs {
         /**
          * Requests installation of the pending TSIG key.
          *
-         * @param key TSIG key or local key reference used for the operation
+         * @param key validated, pending key import whose destination may require replacement approval
          * @param owner parent window for modal UI
          * @return whether installation was accepted
          * @throws IOException if validation fails or the local file operation cannot complete
@@ -149,8 +149,8 @@ final class FolderDialogs {
      * Adds the label and input control for one dialog row.
      *
      * @param fields dialog grid receiving the label and control
-     * @param row record row or form position to present
-     * @param text text supplied to the operation
+     * @param row zero-based row in the dialog grid
+     * @param text localized field label
      * @param control input node added to the dialog
      */
     private static void field(GridPane fields, int row, String text, javafx.scene.Node control) {

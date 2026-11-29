@@ -448,7 +448,7 @@ class CatalogLocationTest {
     /**
      * Activates a dialog button with the specified text.
      *
-     * @param text text supplied to the operation
+     * @param text label of the dialog button to activate
      */
     private static void clickDialog(String text) {
         for (javafx.stage.Window window : List.copyOf(javafx.stage.Window.getWindows())) {

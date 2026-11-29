@@ -17,8 +17,8 @@ import java.util.Set;
  * A file entry, its matching live record, or a record found only in live DNS.
  *
  * @param stored record specification present in the local definition
- * @param live observed authoritative records
- * @param status status information associated with the operation
+ * @param live matching authoritative record, or null when unavailable
+ * @param status comparison status rendered for this row
  */
 public record RecordRow(RecordSpec stored, DnsRecord live, String status) {
     /** Identifies how a displayed row relates to the local definition. */
