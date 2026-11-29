@@ -56,6 +56,8 @@ class ReconciliationApiTest {
 
     /**
      * Seeds zone definitions in two owner folders and logs in as the admin operator.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(0)
@@ -235,6 +237,8 @@ class ReconciliationApiTest {
 
     /**
      * Writes zone definitions and TSIG key files for the reader owner folder and the admin owner folder.
+     *
+     * @throws IOException if preparing the service fixture or invoking the API fails
      */
     private static void seedReconciliationFixtures() throws IOException {
         Path zonesDir = Path.of("target/test-zones");

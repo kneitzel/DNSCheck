@@ -84,6 +84,8 @@ class ZoneRecordLifecycleApiTest {
 
     /**
      * Stubs live zone loading and applies planned changes to the live record fixture.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @BeforeEach
     void stubLiveZoneAndDnsUpdater() throws Exception {
@@ -121,6 +123,8 @@ class ZoneRecordLifecycleApiTest {
 
     /**
      * Seeds a managed record and an ad-hoc record, writes the zone definition and TSIG key, and creates the operators.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(0)
@@ -187,6 +191,8 @@ class ZoneRecordLifecycleApiTest {
 
     /**
      * Promotion adds the ad-hoc record to the zone definition, and the zone view shows it as enforced.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(2)
@@ -216,6 +222,8 @@ class ZoneRecordLifecycleApiTest {
 
     /**
      * Demotion removes the managed record from the zone definition, and the zone view shows the live record as ad-hoc.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(3)
@@ -238,6 +246,8 @@ class ZoneRecordLifecycleApiTest {
 
     /**
      * Modification writes the new rdata into the zone definition and shows it in the zone view.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(4)
@@ -263,6 +273,8 @@ class ZoneRecordLifecycleApiTest {
 
     /**
      * Deletion removes the record from the live zone and from the zone definition.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(5)

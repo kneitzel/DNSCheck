@@ -24,6 +24,9 @@ public record OwnerFolder(String folderName, OwnerFolderKind kind, String identi
      * It does not check that the folder name matches the kind and identifier; {@link #parse(String)} does that.
      *
      * @throws IllegalArgumentException when any component is blank.
+     * @param folderName name of the local owner folder
+     * @param kind category used to interpret this entry
+     * @param identifier identifier of the referenced owner or grant
      */
     public OwnerFolder {
         if (folderName == null || folderName.isBlank()) {

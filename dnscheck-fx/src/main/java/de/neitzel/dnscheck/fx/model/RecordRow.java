@@ -13,14 +13,38 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-/** A file entry, its matching live record, or a record found only in live DNS. */
+/**
+ * A file entry, its matching live record, or a record found only in live DNS.
+ *
+ * @param stored record specification present in the local definition
+ * @param live observed authoritative records
+ * @param status status information associated with the operation
+ */
 public record RecordRow(RecordSpec stored, DnsRecord live, String status) {
-    public enum Kind { ENFORCED, REMOVAL, LIVE }
+    /** Identifies how a displayed row relates to the local definition. */
+    public enum Kind {
+        /** An expected DNS record stored in the definition. */
+        ENFORCED,
+        /** A removal marker stored in the definition. */
+        REMOVAL,
+        /** A DNS record present only in the live snapshot. */
+        LIVE
+    }
 
+    /**
+     * Classifies the row from its stored specification and live record.
+     *
+     * @return classification of this row
+     */
     public Kind kind() {
         return stored == null ? Kind.LIVE : stored.deletionMarker() ? Kind.REMOVAL : Kind.ENFORCED;
     }
 
+    /**
+     * Formats the entry category for the record grid.
+     *
+     * @return display label for the entry category
+     */
     public String entry() {
         return switch (kind()) {
             case ENFORCED -> "✓ Enforced entry";
@@ -29,20 +53,52 @@ public record RecordRow(RecordSpec stored, DnsRecord live, String status) {
         };
     }
 
+    /**
+     * Selects the owner name from the stored or live side of the row.
+     *
+     * @return owner name for the displayed record
+     */
     public String name() { return stored == null ? live.nameFqdn() : stored.nameFqdn(); }
+    /**
+     * Selects the DNS record type shown in the grid.
+     *
+     * @return DNS type for the displayed record
+     */
     public String type() { return stored == null ? live.type() : stored.type(); }
+    /**
+     * Selects record data or the removal pattern for display.
+     *
+     * @return record data or deletion pattern for display
+     */
     public String value() {
         return stored == null ? live.rdata() : stored.deletionMarker()
                 ? "Pattern: " + (stored.rdataPattern() == null ? "*" : stored.rdataPattern()) : stored.rdata();
     }
+    /**
+     * Formats the stored TTL policy or live TTL for display.
+     *
+     * @return formatted TTL or policy
+     */
     public String ttl() {
         if (stored == null) return Long.toString(live.ttl());
         if (stored.deletionMarker()) return "—";
         String policy = RecordEditor.from(stored).getTtl();
         return policy.isBlank() ? "Ignore" : policy.equals("-1") ? "Zone default" : policy;
     }
+    /**
+     * Determines whether editing is disabled for this record.
+     *
+     * @return true for a row protected against editing
+     */
     public boolean readOnly() { return type().equalsIgnoreCase("SOA"); }
 
+    /**
+     * Pairs local entries with matching live records and retains unmatched records.
+     *
+     * @param definition local zone definition used for this operation
+     * @param snapshot state captured before refreshing or restoring the view
+     * @return stored and live records paired for display
+     */
     public static List<RecordRow> merge(ZoneDefinition definition, LiveZone snapshot) {
         List<DnsRecord> live = snapshot == null ? List.of() : snapshot.records();
         List<RecordRow> rows = new ArrayList<>();
@@ -70,6 +126,13 @@ public record RecordRow(RecordSpec stored, DnsRecord live, String status) {
         return List.copyOf(rows);
     }
 
+    /**
+     * Tests whether the record satisfies the stored specification or deletion pattern.
+     *
+     * @param spec expected record or removal marker
+     * @param record live DNS record involved in the change
+     * @return whether this live record matches the specification
+     */
     private static boolean matches(RecordSpec spec, DnsRecord record) {
         return spec.nameFqdn().equalsIgnoreCase(record.nameFqdn()) && spec.type().equalsIgnoreCase(record.type())
                 && (spec.deletionMarker() ? GlobMatcher.matches(spec.rdataPattern(), record.rdata())

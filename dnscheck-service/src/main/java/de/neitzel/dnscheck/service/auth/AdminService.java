@@ -464,6 +464,9 @@ public class AdminService {
     /**
      * The single operator or group that receives a global right or supplemental zone grant.
      * Exactly one of the two components is set.
+     *
+     * @param operator operator to which this value applies
+     * @param group operator group associated with this grant
      */
     private record GrantTarget(
             /**

@@ -15,6 +15,10 @@ public record DnsRecord(String nameFqdn, String type, String rdata, long ttl) {
      *
      * @throws IllegalArgumentException when {@code nameFqdn} or {@code type} is blank, or when
      *                                  {@code rdata} is missing.
+     * @param nameFqdn fully qualified owner name of the DNS record
+     * @param type DNS record type
+     * @param rdata record data in DNS presentation format
+     * @param ttl time-to-live value or policy for this record
      */
     public DnsRecord {
         if (nameFqdn == null || nameFqdn.isBlank()) {

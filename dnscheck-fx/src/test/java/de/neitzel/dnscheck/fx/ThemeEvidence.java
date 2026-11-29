@@ -13,9 +13,17 @@ import java.util.*;
 
 import javax.imageio.ImageIO;
 
+/** Collects snapshots and contrast measurements for the themed desktop controls. */
 final class ThemeEvidence {
+    /** Measured contrast ratios for the sampled foreground and background pairs. */
     static final List<String> ratios = new ArrayList<>();
 
+    /**
+     * Resolves the background color for contrast measurements on a node.
+     *
+     * @param node JavaFX node to configure or inspect
+     * @return sampled background color
+     */
     static Color background(Node node) {
         for (Node n = node; n != null; n = n.getParent())
             if (n instanceof Region r && r.getBackground() != null)
@@ -26,16 +34,35 @@ final class ThemeEvidence {
         throw new AssertionError("No opaque background for " + node);
     }
 
+    /**
+     * Converts an sRGB component to linear light.
+     *
+     * @param n sRGB channel value
+     * @return linearized color channel
+     */
     static double linear(double n) {
         return n <= .04045 ? n / 12.92 : Math.pow((n + .055) / 1.055, 2.4);
     }
 
+    /**
+     * Computes relative luminance from the sampled color.
+     *
+     * @param c color sample to measure
+     * @return relative luminance for contrast calculation
+     */
     static double luminance(Color c) {
         return .2126 * linear(c.getRed())
                 + .7152 * linear(c.getGreen())
                 + .0722 * linear(c.getBlue());
     }
 
+    /**
+     * Checks the rendered text contrast of a node against the target ratio.
+     *
+     * @param label display label for the measured control or setting
+     * @param node JavaFX node to configure or inspect
+     * @param target destination for the operation
+     */
     static void check(String label, Labeled node, double target) {
         Color foreground = (Color) node.getTextFill(), back = background(node);
         double a = luminance(foreground), b = luminance(back);
@@ -47,6 +74,14 @@ final class ThemeEvidence {
         assertTrue(ratio >= target, label + " contrast=" + ratio);
     }
 
+    /**
+     * Records contrast for a foreground and background color pair.
+     *
+     * @param label display label for the measured control or setting
+     * @param foreground foreground color used for contrast measurement
+     * @param back background color used for contrast measurement
+     * @param target destination for the operation
+     */
     static void paint(String label, Color foreground, Color back, double target) {
         double a = luminance(foreground), b = luminance(back);
         double ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
@@ -54,6 +89,13 @@ final class ThemeEvidence {
         assertTrue(ratio >= target, label + " contrast=" + ratio);
     }
 
+    /**
+     * Captures the rendered root as a named evidence image.
+     *
+     * @param name name used to identify the current entry
+     * @param root root node of the view under inspection
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     static void snapshot(String name, Parent root) throws Exception {
         root.applyCss();
         root.layout();

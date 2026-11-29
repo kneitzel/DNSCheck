@@ -15,6 +15,9 @@ public record LiveZone(String zone, long defaultTtl, List<DnsRecord> records) {
      * Requires a zone name and stores an immutable copy of the live records.
      *
      * @throws IllegalArgumentException when {@code zone} is blank.
+     * @param zone DNS zone to read, edit or reconcile
+     * @param defaultTtl zone default time to live in seconds
+     * @param records records included in the zone snapshot
      */
     public LiveZone {
         if (zone == null || zone.isBlank()) {

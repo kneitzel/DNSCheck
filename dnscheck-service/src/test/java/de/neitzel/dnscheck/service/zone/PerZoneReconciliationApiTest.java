@@ -54,6 +54,8 @@ class PerZoneReconciliationApiTest {
 
     /**
      * Writes the zone definition and TSIG key, and creates the writer and reader operators.
+     *
+     * @throws IOException if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(0)
@@ -168,6 +170,8 @@ class PerZoneReconciliationApiTest {
 
     /**
      * Writes the writer's zone definition and TSIG key file.
+     *
+     * @throws IOException if preparing the service fixture or invoking the API fails
      */
     private static void seedFixtures() throws IOException {
         Path zonesDir = Path.of("target/test-zones");

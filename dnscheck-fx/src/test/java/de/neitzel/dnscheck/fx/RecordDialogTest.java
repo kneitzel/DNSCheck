@@ -10,13 +10,24 @@ import org.junit.jupiter.api.Test;
 import java.util.concurrent.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Exercises record dialog defaults, edit modes and validation on the FX thread. */
 class RecordDialogTest {
+    /**
+     * Initializes JavaFX before loading record dialogs.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @BeforeAll static void toolkit() throws Exception {
         Platform.setImplicitExit(false);
         CountDownLatch started = new CountDownLatch(1);
         try { Platform.startup(started::countDown); } catch (IllegalStateException running) { started.countDown(); }
         assertTrue(started.await(10, TimeUnit.SECONDS));
     }
+    /**
+     * New records default to file-only storage in the shared edit dialog.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test void newRecordDefaultsToFileOnlyAndUsesTheSameDialog() throws Exception {
         onFx(() -> {
             var dialog = new RecordDialog(null, "example.com", null);
@@ -31,6 +42,11 @@ class RecordDialogTest {
             return null;
         });
     }
+    /**
+     * Existing rows open read-only and permit a separately selected online edit.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test void existingRecordOpensReadOnlyThenAllowsIndependentOnlineOnlyEdit() throws Exception {
         onFx(() -> {
             var live = new DnsRecord("www.example.com.", "A", "192.0.2.1", 300);
@@ -51,6 +67,11 @@ class RecordDialogTest {
             return null;
         });
     }
+    /**
+     * Invalid record data leaves the dialog open and cancelling yields no mutation.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test void invalidRdataKeepsTheDialogOpenAndCancelHasNoResult() throws Exception {
         onFx(() -> {
             var dialog = new RecordDialog(null, "example.com", null);
@@ -65,6 +86,11 @@ class RecordDialogTest {
             return null;
         });
     }
+    /**
+     * Removal markers enable the pattern field and disable value and TTL input.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test void removalModeUsesPatternAndDisablesValueAndTtl() throws Exception {
         onFx(() -> {
             var dialog = new RecordDialog(null, "example.com", null);
@@ -82,6 +108,11 @@ class RecordDialogTest {
             return null;
         });
     }
+    /**
+     * SOA details can be inspected and are protected from editing.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test void soaDetailsAreVisibleButCannotBeEdited() throws Exception {
         onFx(() -> {
             var soa = new DnsRecord("example.com.", "SOA", "ns.example.com. hostmaster.example.com. 1 60 60 60 60", 300);
@@ -92,11 +123,33 @@ class RecordDialogTest {
             return null;
         });
     }
+    /**
+     * Finds a checkbox by its FXML or CSS identifier.
+     *
+     * @param dialog dialog being inspected or updated
+     * @param id identifier used to look up the requested entry
+     * @return checkbox found in the fixture
+     */
     private static CheckBox box(RecordDialog dialog, String id) { return (CheckBox) dialog.getDialogPane().lookup("#" + id); }
+    /**
+     * Finds a dialog button by its identifier.
+     *
+     * @param dialog dialog being inspected or updated
+     * @param id identifier used to look up the requested entry
+     * @return button found in the fixture
+     */
     private static Button button(RecordDialog dialog, String id) {
         return dialog.getDialogPane().getButtonTypes().stream().map(type -> (Button) dialog.getDialogPane().lookupButton(type))
                 .filter(button -> id.equals(button.getId())).findFirst().orElseThrow();
     }
+    /**
+     * Executes dialog interaction on the FX thread and returns its result.
+     *
+     * @param <T> value type carried by the operation
+     * @param action operation to invoke when the action is confirmed
+     * @return result of the FX-thread action
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     private static <T> T onFx(Callable<T> action) throws Exception {
         FutureTask<T> task = new FutureTask<>(action); Platform.runLater(task); return task.get(10, TimeUnit.SECONDS);
     }

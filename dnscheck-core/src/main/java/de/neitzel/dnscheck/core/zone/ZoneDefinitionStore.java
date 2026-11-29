@@ -28,6 +28,7 @@ public final class ZoneDefinitionStore {
      */
     private final ObjectMapper objectMapper;
 
+    /** Extension identifying definition files in this store. */
     private final String suffix;
 
     /**
@@ -55,13 +56,24 @@ public final class ZoneDefinitionStore {
         this(nameNormalizer, objectMapper, ".json");
     }
 
+    /**
+     * Configures the name normalizer, JSON codec and filename convention.
+     *
+     * @param nameNormalizer normalizes DNS names before storage
+     * @param objectMapper JSON codec for zone definitions
+     * @param suffix required filename ending
+     */
     private ZoneDefinitionStore(ZoneNameNormalizer nameNormalizer, ObjectMapper objectMapper, String suffix) {
         this.nameNormalizer = nameNormalizer;
         this.objectMapper = objectMapper;
         this.suffix = suffix;
     }
 
-    /** Creates the strict JSON store for local CLI and desktop .domain files. */
+    /**
+     * Creates the strict JSON store for local CLI and desktop .domain files.
+     *
+     * @return store configured for standalone zone definition files
+     */
     public static ZoneDefinitionStore localDirectoryStore() {
         return new ZoneDefinitionStore(new ZoneNameNormalizer(), new ObjectMapper()
                 .setSerializationInclusion(JsonInclude.Include.NON_NULL)

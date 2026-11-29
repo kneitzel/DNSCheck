@@ -14,9 +14,16 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/** Exercises serialization of per-directory editor docking state. */
 class FolderLayoutTest {
+    /** Temporary folder in which the layout is written. */
     @TempDir Path folder;
 
+    /**
+     * Split groups and a floating editor retain their return position after a round trip.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     @Test void roundTripsASplitAndFloatingTabWithItsReturnPosition() throws Exception {
         var zone = new DockableId("example.com");
         var second = new DockableId("example.net");

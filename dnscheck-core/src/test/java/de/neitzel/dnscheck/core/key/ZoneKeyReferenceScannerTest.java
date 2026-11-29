@@ -26,6 +26,8 @@ class ZoneKeyReferenceScannerTest {
 
     /**
      * A missing key referenced by two zone definitions is reported once with both catalog entries counted, and a present key is found on disk.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void findsInUseReferencesAndMissingKeys() throws Exception {

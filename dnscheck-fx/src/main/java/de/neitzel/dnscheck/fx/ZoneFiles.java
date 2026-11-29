@@ -24,25 +24,57 @@ import java.util.Objects;
 /** Desktop file access and explicit, record-scoped live DNS operations. */
 @Singleton
 public class ZoneFiles {
+    /** Reads authoritative records for the desktop editor. */
     private final LiveZoneClient liveClient;
+    /** Applies the operator's selected DNS changes. */
     private final NsupdateClient updater;
+    /** Reads and writes the local JSON definition format. */
     private final ZoneDefinitionStore definitions = ZoneDefinitionStore.localDirectoryStore();
 
+    /** Connects the desktop file operations to their production DNS services. */
     public ZoneFiles() { this(new LiveZoneClient(), new NsupdateClient()); }
+    /**
+     * Connects desktop file operations to supplied DNS read and update services.
+     *
+     * @param liveClient client used to read authoritative zone data
+     * @param updater client applying planned DNS changes
+     */
     ZoneFiles(LiveZoneClient liveClient, NsupdateClient updater) {
         this.liveClient = liveClient;
         this.updater = updater;
     }
 
+    /**
+     * Scans a folder and converts its valid and invalid definitions into catalog rows.
+     *
+     * @param directory local folder containing zone definitions and keys
+     * @return catalog rows including per-entry diagnostics
+     * @throws IOException if the required local definition or key cannot be accessed or parsed
+     */
     public List<CatalogEntryModel> load(Path directory) throws IOException {
         try (var files = Files.list(directory)) {
             if (files.noneMatch(file -> file.getFileName().toString().endsWith(".domain"))) return List.of();
         }
         return new LocalZoneDirectory(directory).entries().stream().map(CatalogEntryModel::from).toList();
     }
+    /**
+     * Builds a zone editor from the selected local catalog entry.
+     *
+     * @param directory local folder containing zone definitions and keys
+     * @param entry local catalog row for the selected zone
+     * @return editor initialized from the selected definition
+     * @throws IOException if the required local definition or key cannot be accessed or parsed
+     */
     public ZoneEditor open(Path directory, CatalogEntryModel entry) throws IOException {
         return ZoneEditor.from(new LocalZoneDirectory(directory).read(entry.getZone()));
     }
+    /**
+     * Parses one local zone definition from disk.
+     *
+     * @param source source file to read or import
+     * @return parsed and validated zone definition
+     * @throws IOException if the required local definition or key cannot be accessed or parsed
+     */
     public ZoneDefinition readDefinition(Path source) throws IOException {
         Path file = source.toAbsolutePath().normalize();
         Path real = file.toRealPath();
@@ -52,6 +84,12 @@ public class ZoneFiles {
         return definitions.read(file);
     }
 
+    /**
+     * Writes the editor's definition to its source path.
+     *
+     * @param editor editable local zone model
+     * @throws IOException if the required local definition or key cannot be accessed or parsed
+     */
     public void save(ZoneEditor editor) throws IOException {
         var definition = editor.toDefinition();
         if (!Objects.equals(readDefinition(definition.sourcePath()), editor.getDiskDefinition())) {
@@ -60,15 +98,37 @@ public class ZoneFiles {
         directory(definition).write(definition);
         editor.markSaved();
     }
+    /**
+     * Reconciles the named local zone with optional dry-run planning.
+     *
+     * @param directory local folder containing zone definitions and keys
+     * @param zone DNS zone to read, edit or reconcile
+     * @param dryRun whether to compute changes without writing them to DNS
+     * @return reconciliation result for the requested zone
+     */
     public ZoneReconciliationResult reconcile(Path directory, String zone, boolean dryRun) {
         return new LocalZoneDirectory(directory).reconcile(zone, dryRun);
     }
+    /**
+     * Transfers authoritative records using the server and key in the definition.
+     *
+     * @param definition local zone definition used for this operation
+     * @return authoritative snapshot including displayable records
+     * @throws IOException if the authoritative zone transfer fails
+     */
     public LiveZone readLive(ZoneDefinition definition) throws IOException {
         return liveClient.loadIncludingSoa(definition.zone(), definition.nameserver(),
                 directory(definition).readKey(definition.keyFile()));
     }
 
-    /** Validate and canonicalize one edited record without accessing the network. */
+    /**
+     * Validate and canonicalize one edited record without accessing the network.
+     *
+     * @param zone DNS zone to read, edit or reconcile
+     * @param record live DNS record involved in the change
+     * @return validated record specification
+     * @throws IOException if the required local definition or key cannot be accessed or parsed
+     */
     public static RecordSpec validateRecord(String zone, RecordSpec record) throws IOException {
         ZoneNameNormalizer normalizer = new ZoneNameNormalizer();
         String name = normalizer.normalize(record.nameFqdn(), zone);
@@ -89,7 +149,14 @@ public class ZoneFiles {
                 record.deletionMarker(), record.ttlPolicy());
     }
 
-    /** File intent is committed first. A failed online step is reported separately and never rolls it back. */
+    /**
+     * File intent is committed first. A failed online step is reported separately and never rolls it back.
+     *
+     * @param expected desired records specified for the zone
+     * @param request confirmed record edit and its selected destinations
+     * @return result of the selected file and DNS changes
+     * @throws IOException if the required local definition or key cannot be accessed or parsed
+     */
     public MutationResult applyRecord(ZoneDefinition expected, RecordChange request) throws IOException {
         LocalZoneDirectory directory = directory(expected);
         ZoneDefinition current = directory.read(expected.zone());
@@ -131,6 +198,14 @@ public class ZoneFiles {
         }
     }
 
+    /**
+     * Computes the DNS operations for the requested record edit and live snapshot.
+     *
+     * @param request confirmed record edit and its selected destinations
+     * @param replacement proposed record specification
+     * @param live observed authoritative records
+     * @return changes needed to apply the selected edit
+     */
     private static List<PlannedChange> plan(RecordChange request, RecordSpec replacement, LiveZone live) {
         List<PlannedChange> changes = new ArrayList<>();
         if (replacement.deletionMarker()) {
@@ -159,19 +234,55 @@ public class ZoneFiles {
         return List.copyOf(changes);
     }
 
+    /**
+     * Checks whether the two records represent the same live record data.
+     *
+     * @param left first record to compare
+     * @param right second record to compare
+     * @return true when both sides identify the same record data
+     */
     private static boolean sameRecord(DnsRecord left, DnsRecord right) {
         return left.nameFqdn().equalsIgnoreCase(right.nameFqdn()) && left.type().equalsIgnoreCase(right.type())
                 && Objects.equals(left.rdata(), right.rdata());
     }
+    /**
+     * Builds one planned DNS operation with the appropriate TTL.
+     *
+     * @param action operation to invoke when the action is confirmed
+     * @param record live DNS record involved in the change
+     * @param ttl time-to-live value or policy for this record
+     * @return planned DNS update
+     */
     private static PlannedChange change(ChangeAction action, DnsRecord record, Long ttl) {
         return new PlannedChange(action, record.nameFqdn(), record.type(), record.rdata(), ttl, "desktop record edit");
     }
+    /**
+     * Resolves local folder operations for the definition's source file.
+     *
+     * @param definition local zone definition used for this operation
+     * @return operations rooted in the definition's local directory
+     */
     private static LocalZoneDirectory directory(ZoneDefinition definition) {
         return new LocalZoneDirectory(definition.sourcePath().toAbsolutePath().getParent());
     }
+    /**
+     * Extracts a readable diagnostic from a failed file or DNS operation.
+     *
+     * @param failure cause of the failed operation
+     * @return readable cause of failure
+     */
     private static String text(Exception failure) {
         return failure.getMessage() == null ? failure.getClass().getSimpleName() : failure.getMessage();
     }
+    /**
+     * Records persisted intent and the outcome of an optional live DNS update.
+     *
+     * @param definition local zone definition used for this operation
+     * @param live observed authoritative records
+     * @param onlineAttempted whether the live update was attempted
+     * @param onlineApplied whether the requested DNS update succeeded
+     * @param message diagnostic or progress text shown to the operator
+     */
     public record MutationResult(ZoneDefinition definition, LiveZone live, boolean onlineAttempted,
                                  boolean onlineApplied, String message) {}
 }

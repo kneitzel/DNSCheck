@@ -26,6 +26,11 @@ public record ZoneDefinition(
      * Requires the zone name, nameserver, and key file, and stores an immutable copy of the record entries.
      *
      * @throws IllegalArgumentException when {@code zone}, {@code nameserver}, or {@code keyFile} is blank.
+     * @param zone DNS zone to read, edit or reconcile
+     * @param nameserver authoritative server used to read or reconcile the zone
+     * @param keyFile filename of the TSIG key used to authenticate DNS access
+     * @param records records included in the zone snapshot
+     * @param sourcePath file from which the definition was loaded
      */
     public ZoneDefinition {
         if (zone == null || zone.isBlank()) {

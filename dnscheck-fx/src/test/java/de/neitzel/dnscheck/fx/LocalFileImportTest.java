@@ -9,13 +9,22 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Exercises creation and import of local definitions and TSIG keys. */
 class LocalFileImportTest {
+    /** Valid BIND key text used by the local import fixtures. */
     private static final String KEY = """
             key "shared" { algorithm hmac-sha256; secret "dGVzdA=="; };
             """;
+    /** Isolated target directory for validated imports. */
     @TempDir Path folder;
+    /** Import service under test. */
     private final LocalFileImport imports = new LocalFileImport();
 
+    /**
+     * A pasted key allows creation of the first definition in an empty directory.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     @Test void addsAKeyAndCreatesTheFirstZone() throws Exception {
         assertTrue(new ZoneFiles().load(folder).isEmpty());
         assertEquals("shared.key", imports.keyName(KEY));
@@ -27,6 +36,11 @@ class LocalFileImportTest {
         assertTrue(Files.readString(folder.resolve("example.com.domain")).contains("ns.example.com"));
     }
 
+    /**
+     * A zone can precede its key and replacing an existing file requires confirmation.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     @Test void importsAZoneBeforeItsKeyAndRequiresExplicitReplacement() throws Exception {
         Path source = Files.createDirectory(folder.resolve("source")).resolve("example.com.domain");
         Files.writeString(source, """
@@ -46,6 +60,7 @@ class LocalFileImportTest {
         assertEquals("ns2.example.com", new ZoneFiles().load(folder).getFirst().getNameserver());
     }
 
+    /** Malformed keys and filenames outside the selected directory are rejected. */
     @Test void rejectsMalformedKeysAndFilenamesOutsideTheFolder() {
         assertThrows(IOException.class, () -> imports.pastedKey(folder, "bad.key", "invalid"));
         assertThrows(IllegalArgumentException.class, () -> imports.pastedKey(folder, "../shared.key", KEY));

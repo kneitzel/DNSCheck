@@ -54,6 +54,8 @@ class ZoneCreateApiTest {
 
     /**
      * Creates the creator, grants that operator the zone-create global right, and creates a reader.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(0)
@@ -110,6 +112,8 @@ class ZoneCreateApiTest {
 
     /**
      * An operator with the zone-create global right can create a valid zone definition in that operator's owner folder.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(3)

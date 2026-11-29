@@ -53,6 +53,8 @@ class ZoneCatalogMutateApiTest {
 
     /**
      * Creates the creator, grants that operator the zone-create global right, and creates a reader.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(0)
@@ -159,6 +161,8 @@ class ZoneCatalogMutateApiTest {
 
     /**
      * The creator can delete the zone definition, and an admin no longer sees it in the zone catalog.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(6)

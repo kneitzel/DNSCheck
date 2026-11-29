@@ -46,6 +46,8 @@ class SupplementalZoneGrantsApiTest {
 
     /**
      * Stubs live zone loading with an empty record set.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @BeforeEach
     void stubLiveZone() throws Exception {
@@ -55,6 +57,8 @@ class SupplementalZoneGrantsApiTest {
 
     /**
      * Creates the operators, clears the collaborator's supplemental zone grants, and writes the same DNS zone under two owner folders.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @BeforeEach
     @Transactional
@@ -242,6 +246,7 @@ class SupplementalZoneGrantsApiTest {
      * @param path zone definition file to write.
      * @param zone zone name stored in the file.
      * @param ownerFolder owner folder referenced by the key file path.
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     private static void writeZone(Path path, String zone, String ownerFolder) throws Exception {
         Files.writeString(
@@ -260,6 +265,7 @@ class SupplementalZoneGrantsApiTest {
      * Writes a TSIG key file fixture.
      *
      * @param path key file to write.
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     private static void writeKey(Path path) throws Exception {
         Files.writeString(

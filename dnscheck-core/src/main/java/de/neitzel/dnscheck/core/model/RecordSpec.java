@@ -27,6 +27,12 @@ public record RecordSpec(
      * A deletion marker must not carry rdata.
      *
      * @throws IllegalArgumentException when those constraints are broken.
+     * @param nameFqdn fully qualified owner name of the DNS record
+     * @param type DNS record type
+     * @param rdata record data in DNS presentation format
+     * @param rdataPattern glob selecting live values for removal
+     * @param deletionMarker whether matching live records are to be removed
+     * @param ttlPolicy rule for matching or applying TTL values
      */
     public RecordSpec {
         if (nameFqdn == null || nameFqdn.isBlank()) {

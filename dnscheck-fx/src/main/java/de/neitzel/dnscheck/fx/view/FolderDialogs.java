@@ -22,15 +22,34 @@ import java.util.List;
 /** Modal forms for adding files to the current working folder. */
 @RequiredArgsConstructor
 final class FolderDialogs {
+    /** Localized resources used for folder dialogs. */
     private final Messages resources;
+    /** Parent window for modal folder actions. */
     private final Window owner;
+    /** Validates zone names, key material and import destinations. */
     private final LocalFileImport imports;
 
+    /** Commits a validated key import after the required user decisions. */
     @FunctionalInterface
     interface KeyInstaller {
+        /**
+         * Requests installation of the pending TSIG key.
+         *
+         * @param key TSIG key or local key reference used for the operation
+         * @param owner parent window for modal UI
+         * @return whether installation was accepted
+         * @throws IOException if validation fails or the local file operation cannot complete
+         */
         boolean install(LocalFileImport.Pending key, Window owner) throws IOException;
     }
 
+    /**
+     * Prompts for and creates a definition in the target directory.
+     *
+     * @param directory local folder containing zone definitions and keys
+     * @return created zone identifier or null on cancellation
+     * @throws IOException if validation fails or the local file operation cannot complete
+     */
     String createZone(Path directory) throws IOException {
         List<String> keys = imports.keyFiles(directory);
         TextField zone = new TextField();
@@ -63,6 +82,12 @@ final class FolderDialogs {
         return dialog.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK ? zone.getText().strip() : null;
     }
 
+    /**
+     * Prompts for key material and passes its validated import to the installer.
+     *
+     * @param directory local folder containing zone definitions and keys
+     * @param install callback that commits the validated key
+     */
     void addKey(Path directory, KeyInstaller install) {
         TextArea content = new TextArea();
         content.setId("bindKeyText");
@@ -95,6 +120,12 @@ final class FolderDialogs {
         dialog.showAndWait();
     }
 
+    /**
+     * Creates an owned dialog with a localized title.
+     *
+     * @param title title displayed in the window
+     * @return dialog configured for the parent window
+     */
     private Dialog<ButtonType> dialog(String title) {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.initOwner(owner);
@@ -103,18 +134,37 @@ final class FolderDialogs {
         return dialog;
     }
 
+    /**
+     * Builds the form grid used by folder dialogs.
+     *
+     * @return form grid ready for labeled controls
+     */
     private static GridPane fields() {
         GridPane fields = new GridPane(8, 8);
         fields.setStyle("-fx-padding: 12;");
         return fields;
     }
 
+    /**
+     * Adds the label and input control for one dialog row.
+     *
+     * @param fields dialog grid receiving the label and control
+     * @param row record row or form position to present
+     * @param text text supplied to the operation
+     * @param control input node added to the dialog
+     */
     private static void field(GridPane fields, int row, String text, javafx.scene.Node control) {
         Label label = new Label(text);
         label.setLabelFor(control);
         fields.addRow(row, label, control);
     }
 
+    /**
+     * Displays a validation or file-operation failure in the current dialog.
+     *
+     * @param dialog dialog being inspected or updated
+     * @param failure cause of the failed operation
+     */
     private static void showError(Dialog<ButtonType> dialog, Exception failure) {
         String text = failure.getMessage();
         Alert error = new Alert(Alert.AlertType.ERROR,

@@ -13,6 +13,9 @@ public record TsigKey(String name, String algorithm, String secret) {
      * Requires a key name, an algorithm, and a secret.
      *
      * @throws IllegalArgumentException when {@code name}, {@code algorithm}, or {@code secret} is blank.
+     * @param name name used to identify the current entry
+     * @param algorithm TSIG signing algorithm
+     * @param secret shared secret used for TSIG authentication
      */
     public TsigKey {
         if (name == null || name.isBlank()) {

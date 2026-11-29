@@ -9,8 +9,11 @@ import java.util.List;
 import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Tests persistence, ordering, platform paths and failure handling for folder history. */
 class RecentDirectoriesTest {
+    /** Temporary parent for history files and recent directories. */
     @TempDir Path temp;
+    /** Each platform resolves its native location and ignores relative environment overrides. */
     @Test void usesNativeConfigurationLocationsAndIgnoresRelativeEnvironmentOverrides() {
         assertEquals(temp.resolve("Library/Preferences/DNSCheck/config.json"),
                 RecentDirectories.configurationFile("Mac OS X", temp, Map.of()));
@@ -25,6 +28,11 @@ class RecentDirectoriesTest {
         assertEquals(temp.resolve(".config/dnscheck/config.json"),
                 RecentDirectories.configurationFile("Linux", temp, Map.of("XDG_CONFIG_HOME", "relative")));
     }
+    /**
+     * Recent folders survive restart and repeat selections move to the front.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     @Test void survivesRestartAndMovesRepeatedFoldersToTheFront() throws Exception {
         Path config = temp.resolve("settings/config.json");
         var recent = new RecentDirectories(config);
@@ -37,6 +45,11 @@ class RecentDirectoriesTest {
         recent.remember(first.resolve("."));
         assertEquals(List.of(first.toRealPath(), second.toRealPath()), new RecentDirectories(config).existingDirectories());
     }
+    /**
+     * History retains at most ten folders and excludes deleted or non-directory entries.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     @Test void capsHistoryAtTenAndChecksForDeletedFoldersAndFiles() throws Exception {
         var recent = new RecentDirectories(temp.resolve("settings/config.json"));
         for (int index = 0; index < 12; index++) recent.remember(Files.createDirectory(temp.resolve("folder-" + index)));
@@ -48,6 +61,11 @@ class RecentDirectoriesTest {
         assertEquals(8, recent.existingDirectories().size());
         assertEquals(temp.resolve("folder-9").toRealPath(), recent.existingDirectories().getFirst());
     }
+    /**
+     * Canonicalization prevents duplicate history entries through symlinks.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     @Test void canonicalPathsDeduplicateSymlinkAliases() throws Exception {
         Path directory = Files.createDirectory(temp.resolve("folder"));
         Path alias = Files.createSymbolicLink(temp.resolve("alias"), directory);
@@ -56,6 +74,11 @@ class RecentDirectoriesTest {
         recent.remember(directory);
         assertEquals(List.of(directory.toRealPath()), recent.existingDirectories());
     }
+    /**
+     * Writing recent folders preserves unrelated settings and tolerates malformed path entries.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     @Test void preservesOtherSettingsAndSkipsMalformedPathEntries() throws Exception {
         Path config = temp.resolve("config.json");
         var mapper = new ObjectMapper();
@@ -70,6 +93,11 @@ class RecentDirectoriesTest {
         assertEquals("dark", mapper.readTree(config.toFile()).path("appearance").path("theme").asText());
         assertEquals(List.of(temp.toRealPath()), recent.existingDirectories());
     }
+    /**
+     * A corrupt preferences document produces an error and retains its original bytes.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     @Test void corruptConfigurationIsReportedAndNotOverwritten() throws Exception {
         Path config = temp.resolve("config.json");
         Files.writeString(config, "broken JSON");
@@ -78,6 +106,11 @@ class RecentDirectoriesTest {
         assertThrows(IOException.class, () -> recent.remember(temp));
         assertEquals("broken JSON", Files.readString(config));
     }
+    /**
+     * A failed settings write preserves an existing parent file.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     @Test void writeFailureDoesNotReplaceAnExistingParentFile() throws Exception {
         Path parent = temp.resolve("settings");
         Files.writeString(parent, "keep");

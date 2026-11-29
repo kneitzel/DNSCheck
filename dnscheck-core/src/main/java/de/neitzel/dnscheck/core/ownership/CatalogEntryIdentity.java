@@ -12,6 +12,8 @@ public record CatalogEntryIdentity(OwnerFolder ownerFolder, String zoneName) {
      * Requires an owner folder and a zone name that contains only letters, digits, dots, and hyphens.
      *
      * @throws IllegalArgumentException when the owner folder is missing or the zone name is not safe.
+     * @param ownerFolder folder identifying the owner of the zone or key
+     * @param zoneName name identifying the DNS zone
      */
     public CatalogEntryIdentity {
         if (ownerFolder == null) {

@@ -7,7 +7,7 @@ import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.transaction.Transactional;
-import org.jboss.logging.Logger;
+import lombok.extern.jbosslog.JBossLog;
 
 import java.security.SecureRandom;
 import java.util.Base64;
@@ -16,13 +16,9 @@ import java.util.Optional;
 /**
  * Creates the first operator and grants the admin global right when the database contains no operators.
  */
+@JBossLog
 @ApplicationScoped
 public class OperatorBootstrap {
-
-    /**
-     * Records whether the first admin operator was created or bootstrap settings were incomplete.
-     */
-    private static final Logger LOG = Logger.getLogger(OperatorBootstrap.class);
 
     /**
      * Source of random bytes for a generated bootstrap password.
@@ -65,7 +61,7 @@ public class OperatorBootstrap {
         Optional<BootstrapCredentials> credentials = resolveCredentials(
                 config.bootstrap().adminUsername(), config.bootstrap().adminPassword());
         if (credentials.isEmpty()) {
-            LOG.warn(
+            log.warn(
                     "No operators in database and bootstrap credentials are incomplete — set both"
                             + " dnscheck.bootstrap.admin-username and admin-password, or neither for"
                             + " auto-generation");
@@ -75,12 +71,12 @@ public class OperatorBootstrap {
         Operator admin = operatorAuthService.createOperator(resolved.username(), resolved.password());
         operatorAuthService.grantGlobalRight(admin, GlobalRightKind.ADMIN);
         if (resolved.generated()) {
-            LOG.infof(
+            log.infof(
                     "Bootstrapped admin operator '%s' with generated password: %s — change after first login",
                     admin.username,
                     resolved.password());
         } else {
-            LOG.infof("Bootstrapped admin operator '%s'", admin.username);
+            log.infof("Bootstrapped admin operator '%s'", admin.username);
         }
     }
 
@@ -117,6 +113,10 @@ public class OperatorBootstrap {
 
     /**
      * Username and password used to persist the first operator.
+     *
+     * @param username login name identifying the operator
+     * @param password SSH login password
+     * @param generated generated data checked by the test
      */
     record BootstrapCredentials(
             /**

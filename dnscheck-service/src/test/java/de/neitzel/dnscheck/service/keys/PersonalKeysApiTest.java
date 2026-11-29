@@ -43,6 +43,8 @@ class PersonalKeysApiTest {
 
     /**
      * Clears the test key directory before each test.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @BeforeEach
     void prepareKeysDir() throws Exception {

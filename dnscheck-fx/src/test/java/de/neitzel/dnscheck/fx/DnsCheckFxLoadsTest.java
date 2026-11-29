@@ -33,11 +33,14 @@ import static org.junit.jupiter.api.Assertions.fail;
  * Loads the catalog and a zone definition the way the desktop application does.
  */
 class DnsCheckFxLoadsTest {
+    /** Directory used to isolate desktop settings. */
     @org.junit.jupiter.api.io.TempDir
     java.nio.file.Path temp;
 
     /**
      * Starts the JavaFX toolkit once for this class.
+     *
+     * @throws InterruptedException if preparing, reading or updating the test fixture fails
      */
     @BeforeAll
     static void startJavaFx() throws InterruptedException {
@@ -55,6 +58,8 @@ class DnsCheckFxLoadsTest {
 
     /**
      * Catalog and zone views load.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void catalogAndZoneViewsLoad() throws Exception {
@@ -116,6 +121,11 @@ class DnsCheckFxLoadsTest {
         });
     }
 
+    /**
+     * The zone FXML instantiates its grid before live or file data is available.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     @Test
     void zoneFxmlShowsItsGridWithoutRuntimeData() throws Exception {
         onFx(() -> {
@@ -177,6 +187,7 @@ class DnsCheckFxLoadsTest {
      * Runs one check on the JavaFX application thread.
      *
      * @param check the check
+     * @throws InterruptedException if preparing, reading or updating the test fixture fails
      */
     private static void onFx(Runnable check) throws InterruptedException {
         CountDownLatch done = new CountDownLatch(1);

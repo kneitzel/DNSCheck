@@ -65,16 +65,33 @@ public class DnsCheckFxApp extends Application {
         context.getComponent(CatalogController.class).start(stage);
     }
 
+    /**
+     * Configures the application's localized resources using the initial locale.
+     *
+     * @param context application context supplying localization and view services
+     * @param initial initial locale for application resources
+     */
     static void configureLanguage(ApplicationContext context, Locale initial) {
         context.addSingleton(Localizer.class, languages(initial));
     }
 
+    /**
+     * Builds the localizer used by desktop views and dialogs.
+     *
+     * @param initial initial locale for application resources
+     * @return localizer initialized with the selected language
+     */
     public static Localizer languages(Locale initial) {
         return new Localizer(initial, Locale.ENGLISH,
                 new Localizer.Catalog(DnsCheckFxApp.class, "DNSCheck"), LanguageMenu.CATALOG);
     }
 
-    /** A blank directory asks the main window to open the folder chooser. */
+    /**
+     * A blank directory asks the main window to open the folder chooser.
+     *
+     * @param recent folder history service used by the fixture
+     * @return catalog model for this desktop session
+     */
     static CatalogSession session(RecentDirectories recent) {
         CatalogSession session = new CatalogSession();
         try {

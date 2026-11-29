@@ -80,6 +80,8 @@ class ZoneRecordApiTest {
 
     /**
      * Stubs live zone loading and applies add changes to the live record fixture.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @BeforeEach
     void stubLiveZoneAndDnsUpdater() throws Exception {
@@ -111,6 +113,8 @@ class ZoneRecordApiTest {
 
     /**
      * Seeds the live zone, writes the zone definition and TSIG key, and creates the writer and reader.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(0)
@@ -197,6 +201,8 @@ class ZoneRecordApiTest {
 
     /**
      * Creating a record without enforcement adds an ad-hoc record to the live zone and leaves the zone definition unchanged.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(3)
@@ -224,6 +230,8 @@ class ZoneRecordApiTest {
 
     /**
      * Creating an enforced record writes the managed record into the zone definition and shows it as enforced.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(4)

@@ -63,6 +63,8 @@ class DeletionMarkerApiTest {
 
     /**
      * Stubs the live zone with an ad-hoc address and a TXT record that a deletion marker can match.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @BeforeEach
     void stubLiveZone() throws Exception {
@@ -80,6 +82,8 @@ class DeletionMarkerApiTest {
 
     /**
      * Writes the zone definition and TSIG key, and creates the writer and reader operators.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(0)
@@ -115,6 +119,8 @@ class DeletionMarkerApiTest {
 
     /**
      * The zone owner can add a deletion marker, the zone view marks the matching live record, and the marker is stored in the zone definition.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(1)
@@ -154,6 +160,8 @@ class DeletionMarkerApiTest {
 
     /**
      * The zone owner can remove a deletion marker from the zone definition.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(3)

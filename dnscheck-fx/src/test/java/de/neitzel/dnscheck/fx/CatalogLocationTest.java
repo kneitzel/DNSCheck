@@ -26,8 +26,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Real FXML navigation and menus, replacing only the native chooser and network boundaries. */
 class CatalogLocationTest {
+    /** Temporary parent for independent local zone folders. */
     @TempDir Path temp;
 
+    /**
+     * Starts JavaFX before creating catalog windows.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @BeforeAll
     static void toolkit() throws Exception {
         Platform.setImplicitExit(false);
@@ -40,6 +46,11 @@ class CatalogLocationTest {
         assertTrue(started.await(10, TimeUnit.SECONDS));
     }
 
+    /**
+     * Closes fixture windows after an FX scenario.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @AfterEach void closeWindows() throws Exception {
         onFx(() -> {
             for (var window : List.copyOf(javafx.stage.Window.getWindows())) window.hide();
@@ -47,6 +58,11 @@ class CatalogLocationTest {
         });
     }
 
+    /**
+     * Opening another zone retains the first editor and reopening it selects its existing tab.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test
     void openingAnotherZonePreservesTheFirstEditorAndReopeningActivatesIt() throws Exception {
         Fixture f = fixture();
@@ -66,6 +82,11 @@ class CatalogLocationTest {
         });
     }
 
+    /**
+     * Opening a directory loads it immediately and reload rescans its files.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test
     void fileOpenLoadsImmediatelyAndFileReloadRescansTheCurrentDirectory() throws Exception {
         Fixture f = fixture();
@@ -84,6 +105,11 @@ class CatalogLocationTest {
         });
     }
 
+    /**
+     * Cancelling the chooser or failing to load leaves the current editor and directory intact.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test
     void cancelledChooserAndFailedOpenPreserveTheCurrentEditorAndDirectory() throws Exception {
         Fixture f = fixture();
@@ -102,6 +128,12 @@ class CatalogLocationTest {
         });
     }
 
+    /**
+     * A folder switch resolves unsaved changes before committing the destination.
+     *
+     * @param choice simulated response to the unsaved-changes prompt
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @ParameterizedTest
     @ValueSource(strings = {"Save", "Discard", "Cancel"})
     void fileOpenProtectsUnsavedEditsAndCommitsTheDirectoryOnlyOnSuccess(String choice) throws Exception {
@@ -130,6 +162,11 @@ class CatalogLocationTest {
         else assertEquals(original, Files.readString(f.fileA()));
     }
 
+    /**
+     * Reload updates clean editors and preserves conflicting local edits.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test
     void reloadRefreshesCleanEditorsAndPreservesConflictingEdits() throws Exception {
         Fixture f = fixture();
@@ -151,6 +188,11 @@ class CatalogLocationTest {
         });
     }
 
+    /**
+     * Returning to a folder restores its active tab and other open zone editors.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test
     void returningToAFolderRestoresItsTabsAndActiveZone() throws Exception {
         Fixture f = fixture();
@@ -170,6 +212,11 @@ class CatalogLocationTest {
         });
     }
 
+    /**
+     * Key pasting and zone creation work in an initially empty folder.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test
     void pastedKeyAndNewZoneDialogsWorkInAnEmptyFolder() throws Exception {
         Fixture f = fixture();
@@ -202,12 +249,22 @@ class CatalogLocationTest {
         });
     }
 
+    /**
+     * Locates the currently shown dialog for simulated operator input.
+     *
+     * @return currently visible dialog pane
+     */
     private static DialogPane activeDialog() {
         return javafx.stage.Window.getWindows().stream().filter(javafx.stage.Window::isShowing)
                 .map(window -> window.getScene().getRoot()).filter(DialogPane.class::isInstance)
                 .map(DialogPane.class::cast).findFirst().orElseThrow();
     }
 
+    /**
+     * A failed operation that delayed navigation cancels the deferred folder switch.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test
     void failedBusyOperationCancelsTheDeferredFolderSwitch() throws Exception {
         Fixture f = fixture();
@@ -248,6 +305,11 @@ class CatalogLocationTest {
         });
     }
 
+    /**
+     * Removing the destination during a deferred switch preserves the original tabs.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test
     void aDestinationRemovedDuringADeferredSwitchLeavesTheOriginalTabsOpen() throws Exception {
         Fixture f = fixture();
@@ -277,6 +339,11 @@ class CatalogLocationTest {
         });
     }
 
+    /**
+     * Opening an invalid domain displays its load error instead of stale details.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test
     void invalidDomainShowsItsErrorInsteadOfThePreviousDomainsDetails() throws Exception {
         Fixture f = fixture();
@@ -293,6 +360,11 @@ class CatalogLocationTest {
         });
     }
 
+    /**
+     * Reconciliation uses the newly opened directory.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test
     void reconciliationUsesTheNewDirectoryAfterOpeningIt() throws Exception {
         Fixture f = fixture();
@@ -309,6 +381,11 @@ class CatalogLocationTest {
         assertEquals("other.example", call.zone());
     }
 
+    /**
+     * The history menu promotes reopened folders and filters missing folders when shown.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test
     void recentMenuReopensImmediatelyPromotesHistoryAndFiltersDeletedFoldersOnShowing() throws Exception {
         Fixture f = fixture();
@@ -335,6 +412,11 @@ class CatalogLocationTest {
         });
     }
 
+    /**
+     * Unreadable history survives a successful folder open without being overwritten.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test
     void unreadableHistoryDoesNotPreventOpeningDirectoriesAndIsNotOverwritten() throws Exception {
         Fixture f = fixture();
@@ -352,10 +434,22 @@ class CatalogLocationTest {
         });
     }
 
+    /**
+     * Finds a menu item by position in the catalog fixture.
+     *
+     * @param f loaded catalog fixture
+     * @param index zero-based position in the displayed list
+     * @return requested menu item
+     */
     private static MenuItem menu(Fixture f, int index) {
         return ((MenuBar) f.view().getRoot().lookup("#fileMenuBar")).getMenus().getFirst().getItems().get(index);
     }
 
+    /**
+     * Activates a dialog button with the specified text.
+     *
+     * @param text text supplied to the operation
+     */
     private static void clickDialog(String text) {
         for (javafx.stage.Window window : List.copyOf(javafx.stage.Window.getWindows())) {
             if (window.isShowing() && window.getScene().getRoot() instanceof DialogPane pane) {
@@ -369,6 +463,12 @@ class CatalogLocationTest {
         fail("Expected unsaved changes dialog");
     }
 
+    /**
+     * Creates two directory fixtures with a real catalog view and controlled file operations.
+     *
+     * @return loaded two-folder test fixture
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     private Fixture fixture() throws Exception {
         Path directoryA = temp.toRealPath().resolve("a");
         Path directoryB = temp.toRealPath().resolve("b");
@@ -408,6 +508,15 @@ class CatalogLocationTest {
         });
     }
 
+    /**
+     * Writes a local zone definition referencing the specified server.
+     *
+     * @param directory local folder containing zone definitions and keys
+     * @param zone DNS zone to read, edit or reconcile
+     * @param server authoritative server used in the fixture
+     * @return path to the written test definition
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     private static Path zoneFile(Path directory, String zone, String server) throws Exception {
         Path file = Files.createDirectories(directory).resolve(zone + ".domain");
         Files.writeString(file, """
@@ -419,17 +528,52 @@ class CatalogLocationTest {
         return file;
     }
 
+    /**
+     * Executes an inspection on the application thread and propagates failures.
+     *
+     * @param <T> value type carried by the operation
+     * @param check assertion or lookup executed on the FX thread
+     * @return result returned by the FX-thread assertion
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     private static <T> T onFx(Callable<T> check) throws Exception {
         FutureTask<T> task = new FutureTask<>(check);
         Platform.runLater(task);
         return task.get(10, TimeUnit.SECONDS);
     }
 
+    /**
+     * Holds the application context, loaded view, test directories and observed file calls.
+     *
+     * @param context application context supplying localization and view services
+     * @param desk desktop session and its shared services
+     * @param view loaded desktop view
+     * @param controller controller driving the fixture's catalog view
+     * @param files service used to access zone definitions
+     * @param directoryA first folder used by the navigation fixture
+     * @param directoryB second folder used by the navigation fixture
+     * @param fileA definition file in the first test directory
+     */
     private record Fixture(ApplicationContext context, Desk desk, LoadedView view, ChoosingController controller,
                            RecordingFiles files, Path directoryA, Path directoryB, Path fileA) {
+        /**
+         * Obtains the catalog's visible zone list.
+         *
+         * @return zone list control from the loaded view
+         */
         @SuppressWarnings("unchecked")
         ListView<CatalogEntryModel> list() { return (ListView<CatalogEntryModel>) view.getRoot().lookup("#zonesList"); }
+        /**
+         * Reads the zone names currently displayed in list order.
+         *
+         * @return visible zone names
+         */
         List<String> zones() { return list().getItems().stream().map(CatalogEntryModel::getZone).toList(); }
+        /**
+         * Selects and opens a row by its list position.
+         *
+         * @param index zero-based position in the displayed list
+         */
         void open(int index) {
             list().getSelectionModel().select(index);
             controller.open();
@@ -437,16 +581,34 @@ class CatalogLocationTest {
             view.getRoot().layout();
         }
     }
+    /**
+     * Captures one reconciliation request to a local zone.
+     *
+     * @param directory local folder containing zone definitions and keys
+     * @param zone DNS zone to read, edit or reconcile
+     */
     private record Invocation(Path directory, String zone) {}
 
+    /** Supplies predetermined directory selections during navigation tests. */
     private static class ChoosingController extends CatalogController {
+        /** Next directory returned to the catalog chooser. */
         Path choice;
+        /**
+         * Creates a catalog controller with controlled directory selection.
+         *
+         * @param desk desktop session and its shared services
+         * @param files service used to access zone definitions
+         * @param recent folder history service used by the fixture
+         */
         ChoosingController(Desk desk, ZoneFiles files, RecentDirectories recent) { super(desk, files, recent); }
         @Override protected Path chooseDirectory() { return choice; }
     }
 
+    /** Records reconciliation calls and supports deferred completion. */
     private static class RecordingFiles extends ZoneFiles {
+        /** Ordered requests made through the recording file service. */
         final LinkedBlockingQueue<Invocation> calls = new LinkedBlockingQueue<>();
+        /** Completion gate for an operation that must remain in flight during navigation. */
         volatile CompletableFuture<ZoneReconciliationResult> deferredResult;
         @Override
         public de.neitzel.dnscheck.core.model.LiveZone readLive(de.neitzel.dnscheck.core.model.ZoneDefinition definition) {

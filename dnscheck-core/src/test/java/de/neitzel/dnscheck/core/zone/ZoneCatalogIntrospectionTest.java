@@ -19,6 +19,9 @@ class ZoneCatalogIntrospectionTest {
 
     /**
      * Introspection returns the valid zone definition, the broken file, and the filename mismatch, and ignores a file that is not inside an owner folder.
+     *
+     * @param tempDir isolated directory for fixture files
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void introspectReturnsValidAndInvalidEntries(@TempDir Path tempDir) throws Exception {

@@ -20,16 +20,29 @@ import java.util.function.Consumer;
 
 /** Maps the merged zone view to the portable grid without exposing DNS operations to it. */
 final class ZoneRecordGrid implements AutoCloseable {
+    /** Stable column or row identifiers used by the grid adapter. */
     private final Map<RecordRow, String> keys = new IdentityHashMap<>();
 
+    /** NeitzelLib table displaying merged zone records. */
     @Getter
     @Accessors(fluent = true)
     private final DataGrid<String, RecordRow> grid;
+    /** Shared storage for grid preferences. */
     private final GridApplicationConfiguration configuration;
+    /** Tracks the grid configuration persistence session. */
     private de.neitzel.fx.view.GridPersistenceAttachment<String, RecordRow> persistence;
+    /** Completion signal for loading grid settings. */
     private final java.util.concurrent.CompletableFuture<Void> ready = new java.util.concurrent.CompletableFuture<>();
+    /** Whether initial grid setup is still in progress. */
     private boolean initializing;
 
+    /**
+     * Connects the table to its record-opening action and preference store.
+     *
+     * @param grid table used for merged record data
+     * @param open callback that opens a record from the grid
+     * @param configuration preference storage used by this instance
+     */
     ZoneRecordGrid(DataGrid<String, RecordRow> grid, Consumer<RecordRow> open, GridApplicationConfiguration configuration) {
         this.grid = grid;
         this.configuration = configuration;
@@ -42,6 +55,7 @@ final class ZoneRecordGrid implements AutoCloseable {
         });
     }
 
+    /** Restores saved column and filter settings before initial queries. */
     private void start() {
         initializing = true;
         grid.initialize();
@@ -58,6 +72,11 @@ final class ZoneRecordGrid implements AutoCloseable {
         });
     }
 
+    /**
+     * Replaces the grid's data with the newly merged records.
+     *
+     * @param updated new merged record rows to display
+     */
     void show(List<RecordRow> updated) {
         keys.clear();
         Map<String, Integer> occurrences = new HashMap<>();
@@ -74,16 +93,35 @@ final class ZoneRecordGrid implements AutoCloseable {
         }
     }
 
+    /**
+     * Exposes completion of initial grid configuration.
+     *
+     * @return stage completed when initial preferences have been applied
+     */
     java.util.concurrent.CompletionStage<Void> ready() {
         return ready;
     }
 
+    /**
+     * Encodes values used to distinguish record rows.
+     *
+     * @param values ordered values used by the operation
+     * @return encoded identity for the ordered input values
+     */
     private static String encode(String... values) {
         StringBuilder key = new StringBuilder();
         for (String value : values) key.append(value.length()).append(':').append(value);
         return key.toString();
     }
 
+    /**
+     * Converts a merged record into a selectable grid result row.
+     *
+     * @param row record row or form position to present
+     * @param grid table used for merged record data
+     * @param open callback that opens a record from the grid
+     * @return grid row including its record-opening action
+     */
     private static ResultRow render(
             RecordRow row,
             DataGrid<String, RecordRow> grid,

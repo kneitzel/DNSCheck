@@ -11,8 +11,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Validates Maven against the files actually copied before Docker's dependency prefetch. */
 class DockerReactorTest {
+    /** Temporary reactor directory populated with the files copied by Docker. */
     @TempDir Path build;
 
+    /**
+     * The service and CLI resolve their Maven reactor from the Docker build inputs.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     @Test
     void serviceAndCliReactorLoadsWithDockerBuildInputs() throws Exception {
         Path root = Path.of("").toAbsolutePath();

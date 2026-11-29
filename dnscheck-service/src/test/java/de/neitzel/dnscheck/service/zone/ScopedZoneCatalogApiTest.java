@@ -54,6 +54,8 @@ class ScopedZoneCatalogApiTest {
 
     /**
      * Clears the test zone catalog before each test.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @BeforeEach
     void prepareZonesDir() throws Exception {
@@ -114,6 +116,8 @@ class ScopedZoneCatalogApiTest {
 
     /**
      * An operator with the zone-create global right can create a zone definition in that operator's owner folder.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     void personalZoneCreateInOwnFolder() throws Exception {
@@ -140,6 +144,8 @@ class ScopedZoneCatalogApiTest {
 
     /**
      * An admin who is a group member can create a zone definition in the group owner folder.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     void adminCanCreateGroupZoneInMemberFolder() throws Exception {
@@ -222,6 +228,8 @@ class ScopedZoneCatalogApiTest {
 
     /**
      * A group member can run a dry-run reconciliation for the group's zone catalog entry.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     void memberCanReconcileGroupZoneEntry() throws Exception {

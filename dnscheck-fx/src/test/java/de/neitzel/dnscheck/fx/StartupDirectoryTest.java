@@ -6,9 +6,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Checks how a desktop session chooses its initial local folder. */
 class StartupDirectoryTest {
+    /** Isolated directory for startup preferences and zones. */
     @TempDir Path temp;
 
+    /**
+     * The most recently opened folder is restored across application instances.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test void restoresTheLastOpenedFolderAcrossInstances() throws Exception {
         Path config = temp.resolve("config.json");
         var recent = new RecentDirectories(config);
@@ -17,6 +24,11 @@ class StartupDirectoryTest {
         recent.remember(last);
         assertEquals(last.toRealPath().toString(), DnsCheckFxApp.session(new RecentDirectories(config)).getDirectory());
     }
+    /**
+     * Startup requests a folder selection when the last directory is missing.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test void requestsAChooserWhenTheLastOpenedFolderIsGone() throws Exception {
         var recent = new RecentDirectories(temp.resolve("config.json"));
         Path previous = Files.createDirectory(temp.resolve("previous"));
@@ -27,6 +39,11 @@ class StartupDirectoryTest {
         assertEquals("", DnsCheckFxApp.session(recent).getDirectory());
     }
 
+    /**
+     * Missing or corrupt history leaves the application able to start.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test void missingOrCorruptHistoryDoesNotPreventStartup() throws Exception {
         Path config = temp.resolve("config.json");
         var recent = new RecentDirectories(config);

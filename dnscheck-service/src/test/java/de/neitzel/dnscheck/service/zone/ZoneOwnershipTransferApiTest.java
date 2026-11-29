@@ -49,6 +49,8 @@ class ZoneOwnershipTransferApiTest {
 
     /**
      * Stubs live zone loading with an empty record set for whichever zone is requested.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @BeforeEach
     void stubLiveZone() throws Exception {
@@ -61,6 +63,8 @@ class ZoneOwnershipTransferApiTest {
 
     /**
      * Creates the operators and group, clears the collaborator's supplemental zone grants, and writes the personal and group zone definitions.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @BeforeEach
     @Transactional
@@ -123,6 +127,8 @@ class ZoneOwnershipTransferApiTest {
 
     /**
      * An admin can transfer a group zone definition into the admin owner folder.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     void adminCanTransferGroupZone() throws Exception {
@@ -237,6 +243,7 @@ class ZoneOwnershipTransferApiTest {
      * @param path zone definition file to write.
      * @param zone zone name stored in the file.
      * @param ownerFolder owner folder referenced by the key file path.
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     private static void writeZone(Path path, String zone, String ownerFolder) throws Exception {
         Files.writeString(

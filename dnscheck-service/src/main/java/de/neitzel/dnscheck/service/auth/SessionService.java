@@ -22,6 +22,9 @@ public class SessionService {
 
     /**
      * Operator identity stored for one server-side session.
+     *
+     * @param operatorId stable operator identifier
+     * @param username login name identifying the operator
      */
     public record SessionData(
             /**

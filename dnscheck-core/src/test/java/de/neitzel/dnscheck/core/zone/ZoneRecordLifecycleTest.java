@@ -21,6 +21,9 @@ class ZoneRecordLifecycleTest {
 
     /**
      * Promotion copies the ad-hoc live record into the zone definition and does not plan a DNS change.
+     *
+     * @param zonesDir root directory containing local zone definitions
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void promoteCopiesLiveRecordIntoDefinition(@TempDir Path zonesDir) throws Exception {
@@ -44,6 +47,9 @@ class ZoneRecordLifecycleTest {
 
     /**
      * Demotion removes the managed record from the zone definition and does not plan a DNS change.
+     *
+     * @param zonesDir root directory containing local zone definitions
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void demoteRemovesManagedRecordFromDefinition(@TempDir Path zonesDir) throws Exception {
@@ -73,6 +79,9 @@ class ZoneRecordLifecycleTest {
 
     /**
      * Deletion removes the managed record from the zone definition and plans one DNS change.
+     *
+     * @param zonesDir root directory containing local zone definitions
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void deleteBuildsDeleteChangeAndRemovesManagedRecord(@TempDir Path zonesDir) throws Exception {
@@ -106,6 +115,9 @@ class ZoneRecordLifecycleTest {
 
     /**
      * Modification writes the new rdata into the zone definition and plans DNS changes for the live zone.
+     *
+     * @param zonesDir root directory containing local zone definitions
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void modifyUpdatesManagedRecordAndBuildsRdataChange(@TempDir Path zonesDir) throws Exception {
@@ -139,6 +151,9 @@ class ZoneRecordLifecycleTest {
 
     /**
      * Promotion of a record that is already a managed record is rejected.
+     *
+     * @param zonesDir root directory containing local zone definitions
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void promoteRejectsAlreadyManagedRecord(@TempDir Path zonesDir) throws Exception {
@@ -172,6 +187,7 @@ class ZoneRecordLifecycleTest {
      *
      * @param zoneFile zone definition file to write.
      * @param recordsJson JSON array of records for the zone definition.
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     private static void writeZone(Path zoneFile, String recordsJson) throws Exception {
         Files.writeString(

@@ -72,6 +72,8 @@ class ZoneViewApiTest {
 
     /**
      * Stubs the live zone with one record that matches a managed record and one ad-hoc record.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @BeforeEach
     void stubLiveZone() throws Exception {
@@ -86,6 +88,8 @@ class ZoneViewApiTest {
 
     /**
      * Writes zone definitions for the admin and reader owner folders and creates the reader.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(0)
@@ -237,6 +241,8 @@ class ZoneViewApiTest {
 
     /**
      * A failure while loading the live zone returns a bad gateway and the loader's message.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(6)

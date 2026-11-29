@@ -70,6 +70,8 @@ class AdHocRecordModifyApiTest {
 
     /**
      * Stubs live zone loading and applies planned changes to the live record fixture.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @BeforeEach
     void stubLiveAndDns() throws Exception {
@@ -111,6 +113,8 @@ class AdHocRecordModifyApiTest {
 
     /**
      * Seeds an ad-hoc record and a managed record, writes the zone definition and TSIG key, and creates the operators.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @BeforeEach
     @Transactional
@@ -155,6 +159,8 @@ class AdHocRecordModifyApiTest {
 
     /**
      * The zone owner can change an ad-hoc record's rdata, and the zone definition stays free of that record.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     void writerCanModifyAdHocRecordWithoutUpdatingDefinition() throws Exception {
@@ -213,6 +219,8 @@ class AdHocRecordModifyApiTest {
 
     /**
      * Changing a managed record's rdata writes the new rdata into the zone definition.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     void managedModifyStillUpdatesDefinition() throws Exception {

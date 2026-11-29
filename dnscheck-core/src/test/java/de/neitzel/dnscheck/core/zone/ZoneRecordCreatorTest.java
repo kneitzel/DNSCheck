@@ -33,6 +33,9 @@ class ZoneRecordCreatorTest {
 
     /**
      * Enforcing a managed record adds it to the zone definition and writes the FQDN into the file.
+     *
+     * @param zonesDir root directory containing local zone definitions
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void enforceRecordWritesDefinition(@TempDir Path zonesDir) throws Exception {

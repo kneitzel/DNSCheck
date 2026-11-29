@@ -16,11 +16,20 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
 
+/** Tests theme installation, preference persistence and propagation to owned windows. */
 class DnsThemesTest {
+    /** Temporary preferences directory shared by fixture windows. */
     @TempDir Path temp;
+    /** Uncaught exceptions observed on the JavaFX thread. */
     static final Queue<Throwable> errors = new ConcurrentLinkedQueue<>();
+    /** Original exception handler restored after each scenario. */
     Thread.UncaughtExceptionHandler previous;
 
+    /**
+     * Initializes the JavaFX toolkit for the theme fixtures.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @BeforeAll
     static void start() throws Exception {
         var latch = new CountDownLatch(1);
@@ -33,12 +42,23 @@ class DnsThemesTest {
         fx(() -> Platform.setImplicitExit(false));
     }
 
+    /**
+     * Runs theme assertions on the application thread.
+     *
+     * @param work operation to run
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     static void fx(Runnable work) throws Exception {
         var future = new FutureTask<Void>(work, null);
         Platform.runLater(future);
         future.get(20, TimeUnit.SECONDS);
     }
 
+    /**
+     * Installs a handler to collect asynchronous JavaFX errors.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @BeforeEach
     void capture() throws Exception {
         fx(
@@ -48,6 +68,11 @@ class DnsThemesTest {
                 });
     }
 
+    /**
+     * Restores the previous error handler after checking the fixture.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @AfterEach
     void restore() throws Exception {
         fx(
@@ -59,6 +84,11 @@ class DnsThemesTest {
         errors.clear();
     }
 
+    /**
+     * Theme preferences coexist with history and malformed files survive failed writes.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test
     void settingsCoexistWithDirectoryHistoryAndMalformedFilesAreNotOverwritten() throws Exception {
         Path config = temp.resolve("config.json");
@@ -82,6 +112,11 @@ class DnsThemesTest {
         assertEquals("broken", Files.readString(config));
     }
 
+    /**
+     * An unavailable preference or theme failure preserves application styling.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test
     void unavailablePreferenceAndInstallFailureRetainApplicationStylesAndTheme() throws Exception {
         Path config = temp.resolve("config.json");
@@ -122,6 +157,11 @@ class DnsThemesTest {
         assertEquals("dark", new RecentDirectories(config).theme());
     }
 
+    /**
+     * Optional palettes can fall back and a missing base palette fails explicitly.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test
     void missingOptionalPaletteFallsBackAndMissingLightFailsClearly() throws Exception {
         for (String saved : List.of("light", "dark")) {
@@ -154,6 +194,11 @@ class DnsThemesTest {
         }
     }
 
+    /**
+     * A failure styling an inherited window leaves owner styling and preferences intact.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test
     void inheritedWindowFailureIsVisibleWithoutChangingOwnerOrPreference() throws Exception {
         Path config = temp.resolve("window.json");
@@ -196,6 +241,11 @@ class DnsThemesTest {
         assertEquals(beforeConfig, Files.readString(config));
     }
 
+    /**
+     * Floating windows and new dialogs inherit the theme without losing draft changes.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test
     void dockingFloatingWindowAndNewDialogReceiveDomainBundleAndKeepDraft() throws Exception {
         fx(

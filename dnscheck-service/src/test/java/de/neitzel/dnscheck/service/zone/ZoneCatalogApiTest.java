@@ -58,6 +58,8 @@ class ZoneCatalogApiTest {
 
     /**
      * Writes valid and invalid zone definitions under two owner folders and creates the reader.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(0)

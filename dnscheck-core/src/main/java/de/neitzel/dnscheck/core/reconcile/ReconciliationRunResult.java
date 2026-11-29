@@ -11,6 +11,8 @@ public record ReconciliationRunResult(List<ZoneReconciliationResult> zoneResults
 
     /**
      * Stores an immutable copy of the zone outcomes.
+     *
+     * @param zoneResults per-zone reconciliation outcomes
      */
     public ReconciliationRunResult {
         zoneResults = List.copyOf(zoneResults);

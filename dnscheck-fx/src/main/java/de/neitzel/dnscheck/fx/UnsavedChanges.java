@@ -9,12 +9,30 @@ import javafx.stage.Window;
 
 /** Save, explicitly discard, or cancel before replacing an edited definition. */
 public final class UnsavedChanges {
+    /** Restricts construction of the unsaved-change prompt utility. */
     private UnsavedChanges() {}
 
+    /**
+     * Obtains a decision on pending editor changes before navigation continues.
+     *
+     * @param editor editable local zone model
+     * @param files service used to access zone definitions
+     * @param owner parent window for modal UI
+     * @return whether navigation may continue
+     */
     public static boolean confirm(ZoneEditor editor, ZoneFiles files, Window owner) {
         return confirm(editor, files, owner, DnsCheckFxApp.languages(null).forClass(UnsavedChanges.class));
     }
 
+    /**
+     * Offers localized save, discard and cancellation choices for a dirty editor.
+     *
+     * @param editor editable local zone model
+     * @param files service used to access zone definitions
+     * @param owner parent window for modal UI
+     * @param resources localized text used by the desktop UI
+     * @return whether navigation may continue
+     */
     public static boolean confirm(ZoneEditor editor, ZoneFiles files, Window owner, Messages resources) {
         if (editor != null && editor.isApplying()) {
             Alert pending = new Alert(Alert.AlertType.INFORMATION, resources.text("dialog.pending"), ButtonType.OK);

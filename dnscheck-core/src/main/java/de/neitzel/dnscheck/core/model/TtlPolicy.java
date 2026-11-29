@@ -21,6 +21,7 @@ public sealed interface TtlPolicy permits TtlPolicy.Ignore, TtlPolicy.UseZoneDef
          * Rejects a negative TTL. Zero is allowed.
          *
          * @throws IllegalArgumentException when {@code seconds} is negative.
+         * @param seconds time limit in seconds
          */
         public Explicit {
             if (seconds < 0) {

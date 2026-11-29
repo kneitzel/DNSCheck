@@ -13,6 +13,8 @@ public record TwoSegmentRelativePath(OwnerFolder ownerFolder, String basename) {
      *
      * @throws IllegalArgumentException when the owner folder is missing, the basename is blank,
      *                                  or the basename contains a separator or {@code ..}.
+     * @param ownerFolder folder identifying the owner of the zone or key
+     * @param basename base filename within its owner folder
      */
     public TwoSegmentRelativePath {
         if (ownerFolder == null) {

@@ -13,6 +13,8 @@ public record ScopedRelativePath(OwnerFolder ownerFolder, String basename) {
      *
      * @throws IllegalArgumentException when the owner folder is missing or the basename is not a safe
      *                                  {@code .key} name.
+     * @param ownerFolder folder identifying the owner of the zone or key
+     * @param basename base filename within its owner folder
      */
     public ScopedRelativePath {
         if (ownerFolder == null) {

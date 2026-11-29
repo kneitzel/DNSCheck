@@ -10,8 +10,7 @@ import de.neitzel.dnscheck.core.model.ZoneDefinition;
 import de.neitzel.dnscheck.core.ownership.CatalogEntryIdentity;
 import de.neitzel.dnscheck.core.ownership.ScopedStoragePaths;
 import de.neitzel.dnscheck.core.zone.ZoneCatalog;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -23,12 +22,8 @@ import java.util.Optional;
  * Reconciles the zone catalog by loading each zone definition, transferring the live zone,
  * detecting drift, and applying nsupdate unless the run is a dry-run.
  */
+@Slf4j
 public final class DefaultReconciliationEngine implements ReconciliationEngine {
-
-    /**
-     * Records catalog load failures and per-zone reconciliation errors.
-     */
-    private static final Logger log = LoggerFactory.getLogger(DefaultReconciliationEngine.class);
 
     /**
      * Zone catalog root scanned for owner folders and zone definitions.
@@ -179,11 +174,27 @@ public final class DefaultReconciliationEngine implements ReconciliationEngine {
         }
     }
 
-    /** Reconciles a local definition with an already validated key and a bare zone identity. */
+    /**
+     * Reconciles a local definition with an already validated key and a bare zone identity.
+     *
+     * @param definition local zone definition used for this operation
+     * @param key TSIG key or local key reference used for the operation
+     * @param dryRun whether to compute changes without writing them to DNS
+     * @return result of reconciling the supplied definition
+     */
     public ZoneReconciliationResult reconcileDefinition(ZoneDefinition definition, TsigKey key, boolean dryRun) {
         return reconcileDefinition(definition, key, dryRun, definition.zone());
     }
 
+    /**
+     * Compares a single zone definition with live DNS and optionally applies its changes.
+     *
+     * @param definition local zone definition used for this operation
+     * @param tsigKey key authenticating the DNS request
+     * @param dryRun whether to compute changes without writing them to DNS
+     * @param catalogRef catalog identity included in the reconciliation result
+     * @return reconciliation outcome including planned changes
+     */
     private ZoneReconciliationResult reconcileDefinition(
             ZoneDefinition definition, TsigKey tsigKey, boolean dryRun, String catalogRef) {
         String zone = definition.zone();

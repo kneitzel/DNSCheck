@@ -22,6 +22,9 @@ class ZoneDefinitionCreatorTest {
 
     /**
      * Creating a zone writes a valid zone definition with the zone name, nameserver, key file, and an empty managed record list.
+     *
+     * @param zonesDir root directory containing local zone definitions
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void createWritesEmptyZoneDefinition(@TempDir Path zonesDir) throws Exception {
@@ -43,6 +46,9 @@ class ZoneDefinitionCreatorTest {
 
     /**
      * Creating a zone definition that already exists in the owner folder is rejected.
+     *
+     * @param zonesDir root directory containing local zone definitions
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void createRejectsDuplicateZone(@TempDir Path zonesDir) throws Exception {

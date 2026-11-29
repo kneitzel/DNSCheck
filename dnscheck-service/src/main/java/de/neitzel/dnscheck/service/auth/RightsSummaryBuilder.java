@@ -160,6 +160,9 @@ public final class RightsSummaryBuilder {
 
     /**
      * Effective global rights and supplemental zone grants for one operator or group.
+     *
+     * @param globalRights effective rights applying to every zone
+     * @param zoneRights effective rights scoped to specific zones
      */
     public record RightsSummary(
             /**
@@ -173,6 +176,10 @@ public final class RightsSummaryBuilder {
 
     /**
      * Whether one global right is granted, and which persisted grants provide it.
+     *
+     * @param kind category used to interpret this entry
+     * @param granted whether the requested access is granted
+     * @param sources sources contributing to the permission decision
      */
     public record GlobalRightEntry(
             /**
@@ -190,6 +197,11 @@ public final class RightsSummaryBuilder {
 
     /**
      * Supplemental zone grants that provide one zone right on one zone catalog entry.
+     *
+     * @param ownerFolder folder identifying the owner of the zone or key
+     * @param zoneName name identifying the DNS zone
+     * @param kind category used to interpret this entry
+     * @param sources sources contributing to the permission decision
      */
     public record ZoneRightEntry(
             /**
@@ -211,6 +223,11 @@ public final class RightsSummaryBuilder {
 
     /**
      * One persisted grant that contributes to an effective global right or zone right.
+     *
+     * @param type runtime type used to deserialize the copied value
+     * @param groupName name of the operator group
+     * @param grantId stable identifier of the access grant
+     * @param editable whether editing the selected definition is permitted
      */
     public record RightSource(
             /**
@@ -247,6 +264,10 @@ public final class RightsSummaryBuilder {
 
     /**
      * Lookup key for supplemental zone grants that share an owner folder, zone name, and zone right.
+     *
+     * @param ownerFolder folder identifying the owner of the zone or key
+     * @param zoneName name identifying the DNS zone
+     * @param kind category used to interpret this entry
      */
     record ZoneRightKey(
             /**

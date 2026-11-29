@@ -28,6 +28,8 @@ class ZoneDefinitionMutatorTest {
 
     /**
      * Updating a zone definition stores the new nameserver and key file path.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void updateChangesNameserverAndKeyFile() throws Exception {
@@ -46,6 +48,8 @@ class ZoneDefinitionMutatorTest {
 
     /**
      * Deleting a zone definition removes its file from the owner folder.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void deleteRemovesZoneDefinitionFile() throws Exception {
@@ -70,6 +74,8 @@ class ZoneDefinitionMutatorTest {
 
     /**
      * Transfer moves the zone definition from the operator owner folder into the group owner folder.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void transferMovesZoneToNewOwnerFolder() throws Exception {
@@ -89,6 +95,8 @@ class ZoneDefinitionMutatorTest {
 
     /**
      * Transfer is rejected when the destination owner folder already has that zone definition.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void transferRejectsWhenTargetExists() throws Exception {

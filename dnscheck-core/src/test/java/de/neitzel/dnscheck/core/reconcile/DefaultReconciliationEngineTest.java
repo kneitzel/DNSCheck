@@ -29,6 +29,9 @@ class DefaultReconciliationEngineTest {
 
     /**
      * A dry-run reconciliation reports drift for a missing managed record and does not send nsupdate.
+     *
+     * @param tempDir isolated directory for fixture files
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void dryRunDoesNotApplyUpdates(@TempDir Path tempDir) throws Exception {

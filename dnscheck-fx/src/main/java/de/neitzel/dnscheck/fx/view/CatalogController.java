@@ -39,44 +39,86 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
+/** Manages navigation between local folders and their docked zone editors. */
 @Singleton
 public class CatalogController implements HasViewModel {
+    /** Docking group identifier used for open zone editor tabs. */
     private static final DockTarget EDITORS = new DockTarget.Area(new DockAreaId("editors"));
+    /** Shared desktop state and services used by catalog actions. */
     private final Desk desk;
+    /** Reads and writes the selected folder's zone definitions. */
     private final ZoneFiles zoneFiles;
+    /** User settings and history used by the recent-folders menu. */
     private final RecentDirectories recentDirectories;
+    /** Open zone controllers indexed by their docking identities. */
     private final Map<DockableId, ZoneController> editors = new LinkedHashMap<>();
+    /** Reads and writes per-folder docking state. */
     private final FolderLayout layouts = new FolderLayout();
+    /** Validates and stages dropped or pasted local files. */
     private final LocalFileImport imports = new LocalFileImport();
+    /** Debounces persistence of window and docking changes. */
     private final PauseTransition saveDelay = new PauseTransition(Duration.millis(250));
+    /** View model bound to the catalog's controls. */
     private ViewModel viewModel;
+    /** Context used when constructing docked zone views. */
     private ApplicationContext tabContext;
+    /** Directory to which the displayed catalog belongs. */
     private Path workingFolder;
+    /** Suppresses persistence callbacks while restoring a saved layout. */
     private boolean installingLayout;
+    /** Folder waiting for running operations or close decisions. */
     private Path pendingFolder;
+    /** Catalog contents staged for a pending directory switch. */
     private List<CatalogEntryModel> pendingEntries;
+    /** Current catalog status text. */
     private String status = "";
+    /** Feedback for the operator's most recent action. */
     private String actionStatus = "";
+    /** Diagnostic retained when docking-state persistence fails. */
     private String layoutFailure = "";
+    /** Docking manager hosting the zone editors. */
     private DockingManager docking;
+    /** Main application window for native dialogs and layout persistence. */
     private Stage stage;
+    /** Shares palette selection across the main and owned windows. */
     private de.neitzel.dnscheck.fx.DnsThemes themes;
 
+    /** Split pane separating the folder catalog from its editors. */
     @FXML private SplitPane catalogSplit;
+    /** Lists local zone definitions and their load status. */
     @FXML private ListView<CatalogEntryModel> zonesList;
+    /** Lists TSIG key files available in the folder. */
     @FXML private ListView<String> keysList;
+    /** Heading for the zone definitions list. */
     @FXML private Label zonesHeading;
+    /** Heading for the available TSIG keys. */
     @FXML private Label keysHeading;
+    /** Container in which the docked editor area is installed. */
     @FXML private DockPane editorHost;
+    /** Localized strings for catalog menus and diagnostics. */
     @FXML private Messages resources;
+    /** Application menu bar supplied by FXML. */
     @FXML private MenuBar fileMenuBar;
+    /** Menu populated from existing recently opened folders. */
     @FXML private Menu recentMenu;
+    /** Palette selector in the application menu. */
     @FXML private Menu themeMenu;
+    /** Displays failures applying the selected palette. */
     @FXML private Label themeMessage;
+    /** Opens the local zone creation dialog. */
     @FXML private Button newZoneButton;
+    /** Opens the TSIG key import dialog. */
     @FXML private Button addKeyButton;
+    /** Displays catalog and action feedback. */
     @FXML private Label statusLabel;
 
+    /**
+     * Connects the catalog to desktop state, file operations and folder history.
+     *
+     * @param desk desktop session and its shared services
+     * @param zoneFiles file and DNS service for the local desktop catalog
+     * @param recentDirectories user settings containing recently opened folders
+     */
     @Inject
     public CatalogController(Desk desk, ZoneFiles zoneFiles, RecentDirectories recentDirectories) {
         this.desk = desk;
@@ -111,6 +153,12 @@ public class CatalogController implements HasViewModel {
         });
     }
 
+    /**
+     * Sizes the add control to accompany its list heading.
+     *
+     * @param button control to configure
+     * @param heading section heading whose size guides the add button
+     */
     private static void sizeAddButton(Button button, Label heading) {
         button.minHeightProperty().bind(heading.heightProperty());
         button.prefHeightProperty().bind(heading.heightProperty());
@@ -120,6 +168,11 @@ public class CatalogController implements HasViewModel {
         button.maxWidthProperty().bind(heading.heightProperty());
     }
 
+    /**
+     * Sets up catalog actions and initial content for the main stage.
+     *
+     * @param stage window owned by the application
+     */
     public void start(Stage stage) {
         this.stage = stage;
         var languages = resources.localizer();
@@ -164,6 +217,7 @@ public class CatalogController implements HasViewModel {
         Platform.runLater(this::browse);
     }
 
+    /** Connects the catalog's model and FXML controls. */
     private void attach() {
         DockLayout layout = new DockLayout();
         layout.setCenter(new DockGroupDefinition("editors"));
@@ -207,12 +261,22 @@ public class CatalogController implements HasViewModel {
         });
     }
 
+    /**
+     * Flushes shared grid preferences and obtains the shutdown decision.
+     *
+     * @return asynchronous decision for the pending shutdown
+     */
     private java.util.concurrent.CompletionStage<ShutdownDecision> closeGridConfiguration() {
         CompletableFuture<ShutdownDecision> answer = new CompletableFuture<>();
         attemptGridSettingsClose(answer);
         return answer;
     }
 
+    /**
+     * Continues the close decision after a grid settings write or a retry.
+     *
+     * @param answer completion used to report the shutdown decision
+     */
     private void attemptGridSettingsClose(CompletableFuture<ShutdownDecision> answer) {
         desk.getGridConfiguration().closeAsync().whenComplete((ok,error) -> Platform.runLater(() -> {
             if (error == null) { answer.complete(ShutdownDecision.PROCEED); return; }
@@ -238,11 +302,17 @@ public class CatalogController implements HasViewModel {
         }));
     }
 
+    /** Debounces writing the current folder's view arrangement. */
     private void scheduleSave() {
         if (!installingLayout && workingFolder != null && docking != null && stage.isShowing()
                 && docking.closingScopeProperty().get() == null) saveDelay.playFromStart();
     }
 
+    /**
+     * Persists the supplied dock snapshot and window geometry.
+     *
+     * @param snapshot state captured before refreshing or restoring the view
+     */
     private void saveLayout(LayoutSnapshot snapshot) {
         if (workingFolder == null) return;
         try {
@@ -255,6 +325,7 @@ public class CatalogController implements HasViewModel {
         }
     }
 
+    /** Restores saved editor placement for the working directory. */
     private void restoreLayout() {
         installingLayout = true;
         try {
@@ -285,6 +356,11 @@ public class CatalogController implements HasViewModel {
         }
     }
 
+    /**
+     * Applies saved window position and size to the main stage.
+     *
+     * @param bounds saved main-window bounds
+     */
     private void restoreMainWindow(Rectangle2D bounds) {
         if (bounds == null || !Double.isFinite(bounds.getMinX()) || !Double.isFinite(bounds.getMinY())
                 || !Double.isFinite(bounds.getWidth()) || !Double.isFinite(bounds.getHeight())
@@ -300,12 +376,18 @@ public class CatalogController implements HasViewModel {
         stage.setY(Math.clamp(bounds.getMinY(), visible.getMinY(), visible.getMaxY() - height));
     }
 
+    /** Activates the editors that are visible in the restored layout. */
     private void showVisibleEditors() {
         for (var window : docking.snapshot().windows()) {
             for (var root : window.roots()) activateVisible(root.branch());
         }
     }
 
+    /**
+     * Visits active editor tabs in a docking layout branch.
+     *
+     * @param branch docking branch whose visible editors are visited
+     */
     private void activateVisible(LayoutSnapshot.Branch branch) {
         if (branch instanceof LayoutSnapshot.Split split) {
             activateVisible(split.first());
@@ -316,11 +398,17 @@ public class CatalogController implements HasViewModel {
         }
     }
 
+    /** Prompts for another local folder and attempts to open it. */
     @FXML public void browse() {
         Path selected = chooseDirectory();
         if (selected != null) openDirectory(selected);
     }
 
+    /**
+     * Obtains the operator's folder selection.
+     *
+     * @return selected directory or null on cancellation
+     */
     protected Path chooseDirectory() {
         DirectoryChooser chooser = new DirectoryChooser();
         chooser.setTitle(resources.text("dialog.openDirectory"));
@@ -332,6 +420,7 @@ public class CatalogController implements HasViewModel {
         return selected == null ? null : selected.toPath();
     }
 
+    /** Rescans the active directory and refreshes editors from disk subject to unsaved changes. */
     @FXML public void reload() {
         if (desk.catalog().getDirectory().isBlank()) return;
         try {
@@ -349,6 +438,12 @@ public class CatalogController implements HasViewModel {
         }
     }
 
+    /**
+     * Scans a requested folder and coordinates the switch with open editors.
+     *
+     * @param requested directory selected for opening
+     * @return whether the folder-open request was accepted
+     */
     public boolean openDirectory(Path requested) {
         if (pendingFolder != null) return false;
         try {
@@ -381,6 +476,12 @@ public class CatalogController implements HasViewModel {
         }
     }
 
+    /**
+     * Commits a loaded folder and its entries to the desktop session.
+     *
+     * @param directory local folder containing zone definitions and keys
+     * @param loaded result of loading the local folder or view
+     */
     private void useDirectory(Path directory, List<CatalogEntryModel> loaded) {
         workingFolder = directory;
         Attributes.set(viewModel, "directory", directory.toString());
@@ -399,6 +500,11 @@ public class CatalogController implements HasViewModel {
         refreshRecent();
     }
 
+    /**
+     * Replaces the catalog rows from the completed directory scan.
+     *
+     * @param entries entries obtained from the folder scan
+     */
     private void refreshCatalog(List<CatalogEntryModel> entries) {
         desk.catalog().setEntries(entries);
         zonesList.getItems().setAll(entries);
@@ -410,6 +516,7 @@ public class CatalogController implements HasViewModel {
         }
     }
 
+    /** Rebuilds the recent-folders menu from current settings. */
     @FXML public void refreshRecent() {
         recentMenu.getItems().clear();
         try {
@@ -426,17 +533,28 @@ public class CatalogController implements HasViewModel {
         }
     }
 
+    /**
+     * Shows an inactive menu item when recent folders cannot be listed.
+     *
+     * @param text text supplied to the operation
+     */
     private void recentPlaceholder(String text) {
         MenuItem item = new MenuItem(text);
         item.setDisable(true);
         recentMenu.getItems().setAll(item);
     }
 
+    /** Opens the zone currently selected in the catalog. */
     public void open() {
         var selected = zonesList.getSelectionModel().getSelectedItem();
         if (selected != null) open(selected);
     }
 
+    /**
+     * Activates the existing zone editor or creates a docked editor for the entry.
+     *
+     * @param entry local catalog row for the selected zone
+     */
     private void open(CatalogEntryModel entry) {
         if (!entry.isValid()) {
             note(entry.getZone() + ": " + entry.getError());
@@ -454,6 +572,13 @@ public class CatalogController implements HasViewModel {
         }
     }
 
+    /**
+     * Creates a dockable zone view for the given catalog identity.
+     *
+     * @param id identifier used to look up the requested entry
+     * @param entry local catalog row for the selected zone
+     * @return dockable view for the selected zone
+     */
     private Dockable createDockable(DockableId id, CatalogEntryModel entry) {
         var previous = desk.zone();
         try {
@@ -487,6 +612,7 @@ public class CatalogController implements HasViewModel {
         }
     }
 
+    /** Prompts for zone details and creates its local definition. */
     @FXML public void newZone() {
         if (workingFolder == null) return;
         try {
@@ -501,10 +627,16 @@ public class CatalogController implements HasViewModel {
         }
     }
 
+    /** Prompts for a key and installs it into the working folder. */
     @FXML public void addKey() {
         if (workingFolder != null) new FolderDialogs(resources.localizer().forClass(FolderDialogs.class), stage, imports).addKey(workingFolder, this::install);
     }
 
+    /**
+     * Registers supported file drag and drop actions on a catalog control.
+     *
+     * @param node JavaFX node to configure or inspect
+     */
     private void acceptFileDrops(Node node) {
         node.setOnDragOver(event -> {
             if (workingFolder != null && event.getDragboard().hasFiles()
@@ -535,6 +667,14 @@ public class CatalogController implements HasViewModel {
         });
     }
 
+    /**
+     * Coordinates replacement confirmation and any affected open editor.
+     *
+     * @param pending validated local import awaiting confirmation
+     * @param owner parent window for modal UI
+     * @return whether the import request was accepted
+     * @throws IOException if validation fails or the local file operation cannot complete
+     */
     private boolean install(LocalFileImport.Pending pending, javafx.stage.Window owner) throws IOException {
         String filename = pending.target().getFileName().toString();
         boolean replace = pending.exists();
@@ -569,6 +709,14 @@ public class CatalogController implements HasViewModel {
         return true;
     }
 
+    /**
+     * Installs the pending local file and refreshes affected views.
+     *
+     * @param pending validated local import awaiting confirmation
+     * @param replace whether an existing destination may be overwritten
+     * @param affected open editor affected by replacing the file
+     * @throws IOException if validation fails or the local file operation cannot complete
+     */
     private void installNow(LocalFileImport.Pending pending, boolean replace, List<ZoneController> affected)
             throws IOException {
         Path directory = pending.target().getParent();
@@ -584,20 +732,37 @@ public class CatalogController implements HasViewModel {
         }
     }
 
+    /**
+     * Records catalog feedback for display.
+     *
+     * @param text text supplied to the operation
+     */
     private void note(String text) {
         status = text;
         renderStatus();
     }
 
+    /**
+     * Sets feedback describing the most recent user action.
+     *
+     * @param text text supplied to the operation
+     */
     private void showAction(String text) {
         actionStatus = text;
         renderStatus();
     }
 
+    /** Updates the visible status from catalog and action messages. */
     private void renderStatus() {
         statusLabel.setText(actionStatus.isEmpty() ? status : actionStatus);
     }
 
+    /**
+     * Extracts displayable text from a failed catalog action.
+     *
+     * @param failure cause of the failed operation
+     * @return displayable failure diagnostic
+     */
     private static String text(Throwable failure) {
         String message = failure.getMessage();
         return message == null || message.isBlank() ? "Could not read the zone catalog." : message;

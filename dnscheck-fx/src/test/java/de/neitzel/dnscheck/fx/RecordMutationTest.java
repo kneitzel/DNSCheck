@@ -13,12 +13,23 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+/** Checks the independent file and live-DNS effects of individual record edits. */
 class RecordMutationTest {
+    /** Isolated folder holding editable definitions and keys. */
     @TempDir Path temp;
+    /** Mock authoritative source for the live zone snapshot. */
     private final LiveZoneClient client = mock(LiveZoneClient.class);
+    /** Mock DNS update client recording planned changes. */
     private final NsupdateClient updater = mock(NsupdateClient.class);
+    /** Service combining the local folder with controlled DNS endpoints. */
     private final ZoneFiles files = new ZoneFiles(client, updater);
 
+    /**
+     * Constructs the record edit fixture with deterministic DNS responses.
+     *
+     * @return zone definition backed by the controlled fixture
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     private ZoneDefinition fixture() throws Exception {
         Files.writeString(temp.resolve("test.key"), """
                 key "test" { algorithm hmac-sha256; secret "dGVzdA=="; };
@@ -29,14 +40,39 @@ class RecordMutationTest {
                 """);
         return new LocalZoneDirectory(temp).read("example.com");
     }
+    /**
+     * Builds an expected record for a name, value and TTL policy.
+     *
+     * @param name name used to identify the current entry
+     * @param value input value to validate or convert
+     * @param ttl time-to-live value or policy for this record
+     * @return expected record with the given data
+     */
     private static RecordSpec spec(String name, String value, TtlPolicy ttl) {
         return new RecordSpec(name, "A", value, null, false, ttl);
     }
+    /**
+     * Creates an authoritative snapshot containing the requested records.
+     *
+     * @param records records included in the zone snapshot
+     * @return configured live zone snapshot
+     */
     private static LiveZone live(DnsRecord... records) { return new LiveZone("example.com", 3600, List.of(records)); }
+    /**
+     * Configures the live client to return a known zone snapshot.
+     *
+     * @param live observed authoritative records
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     private void responds(LiveZone live) throws Exception {
         when(client.loadIncludingSoa(anyString(), anyString(), any())).thenReturn(live);
     }
 
+    /**
+     * A file-only edit avoids DNS writes and an edit with no destination is rejected.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     @Test void fileOnlyEditWritesNoDnsAndNewRecordWithNeitherFlagIsRejected() throws Exception {
         var definition = fixture();
         var added = spec("mail", "192.0.2.2", new TtlPolicy.Ignore());
@@ -50,6 +86,11 @@ class RecordMutationTest {
         verifyNoInteractions(client, updater);
         assertThrows(IllegalArgumentException.class, () -> new RecordChange(null, added, false, false));
     }
+    /**
+     * Online-only creation leaves the file untouched and uses the zone default TTL.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     @Test void onlineOnlyCreationDoesNotWriteTheFileAndUsesZoneDefaultTtl() throws Exception {
         var definition = fixture();
         responds(live());
@@ -60,6 +101,11 @@ class RecordMutationTest {
         verify(updater).apply(eq("example.com"), anyString(), any(), argThat(changes ->
                 changes.size() == 1 && changes.getFirst().action() == ChangeAction.ADD && changes.getFirst().ttl() == 3600));
     }
+    /**
+     * Removing file enforcement preserves the existing live DNS record.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     @Test void uncheckingFileStorageDemotesWithoutDeletingLiveDns() throws Exception {
         var definition = fixture();
         var row = new RecordRow(definition.records().getFirst(), null, "Missing");
@@ -67,6 +113,11 @@ class RecordMutationTest {
         assertTrue(new LocalZoneDirectory(temp).read("example.com").records().isEmpty());
         verifyNoInteractions(client, updater);
     }
+    /**
+     * Combined edits replace only the chosen live value and preserve an ignored TTL.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     @Test void combinedEditReplacesOnlySelectedLiveRdataAndPreservesIgnoredTtl() throws Exception {
         var definition = fixture();
         var old = new DnsRecord("www.example.com.", "A", "192.0.2.1", 600);
@@ -80,6 +131,11 @@ class RecordMutationTest {
                 && changes.get(0).action() == ChangeAction.DELETE && changes.get(0).rdata().equals("192.0.2.1")
                 && changes.get(1).action() == ChangeAction.ADD && changes.get(1).ttl() == 600));
     }
+    /**
+     * A removal marker deletes matching values and can also be saved in the definition.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     @Test void removalPatternDeletesOnlyMatchingRecordsAndCanBeStored() throws Exception {
         var definition = fixture();
         responds(live(new DnsRecord("old.example.com.", "TXT", "old-one", 300),
@@ -90,6 +146,11 @@ class RecordMutationTest {
         verify(updater).apply(anyString(), anyString(), any(), argThat(changes -> changes.size() == 1
                 && changes.getFirst().action() == ChangeAction.DELETE && changes.getFirst().rdata().equals("old-one")));
     }
+    /**
+     * A failed online update retains saved file intent and reports partial completion.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     @Test void onlineFailureLeavesSavedFileIntentAndReportsPartialCompletion() throws Exception {
         var definition = fixture();
         responds(live());
@@ -101,6 +162,11 @@ class RecordMutationTest {
         assertTrue(result.message().contains("offline"));
         assertNull(result.live());
     }
+    /**
+     * File conflicts and stale live data reject the edit without broader DNS changes.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     @Test void rejectsFileConflictsAndStaleLiveRecordsWithoutBroadUpdates() throws Exception {
         var definition = fixture();
         Files.writeString(definition.sourcePath(), Files.readString(definition.sourcePath()).replace("192.0.2.1", "192.0.2.3"));
@@ -114,6 +180,11 @@ class RecordMutationTest {
         assertFalse(result.onlineApplied());
         verifyNoInteractions(updater);
     }
+    /**
+     * Owner names, record data, protected SOA records and file paths are validated.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
+     */
     @Test void validationRejectsOutOfZoneNamesInvalidRdataSoaAndTraversal() throws Exception {
         var definition = fixture();
         for (var invalid : List.of(spec("outside.example.net.", "192.0.2.2", new TtlPolicy.Ignore()),

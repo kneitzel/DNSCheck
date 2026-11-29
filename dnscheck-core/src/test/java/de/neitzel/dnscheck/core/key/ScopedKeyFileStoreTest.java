@@ -28,6 +28,9 @@ class ScopedKeyFileStoreTest {
 
     /**
      * The first key written for an operator creates that owner folder and stores the key content.
+     *
+     * @param keysRoot root directory containing key owner folders
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void createsOwnerFolderOnFirstKey(@TempDir Path keysRoot) throws Exception {
@@ -42,6 +45,9 @@ class ScopedKeyFileStoreTest {
 
     /**
      * Creating a key file that already exists in the owner folder is rejected.
+     *
+     * @param keysRoot root directory containing key owner folders
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void rejectsDuplicateCreate(@TempDir Path keysRoot) throws Exception {
@@ -54,6 +60,9 @@ class ScopedKeyFileStoreTest {
 
     /**
      * Replacing a key file updates the stored TSIG secret.
+     *
+     * @param keysRoot root directory containing key owner folders
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void replaceUpdatesExistingKey(@TempDir Path keysRoot) throws Exception {

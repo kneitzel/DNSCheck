@@ -60,11 +60,29 @@ public final class LiveZoneClient {
         return load(zone, nameserver, tsigKey, false);
     }
 
-    /** Desktop inspection includes the SOA record and bounds the transfer wait. */
+    /**
+     * Desktop inspection includes the SOA record and bounds the transfer wait.
+     *
+     * @param zone DNS zone to read, edit or reconcile
+     * @param nameserver authoritative server used to read or reconcile the zone
+     * @param tsigKey key authenticating the DNS request
+     * @return authoritative snapshot including SOA records
+     * @throws IOException if the authoritative zone transfer fails
+     */
     public LiveZone loadIncludingSoa(String zone, String nameserver, TsigKey tsigKey) throws IOException {
         return load(zone, nameserver, tsigKey, true);
     }
 
+    /**
+     * Reads the authoritative zone snapshot with optional SOA records for display.
+     *
+     * @param zone DNS zone to read, edit or reconcile
+     * @param nameserver authoritative server used to read or reconcile the zone
+     * @param tsigKey key authenticating the DNS request
+     * @param includeSoa whether to retain SOA records in the returned snapshot
+     * @return authoritative records returned by the zone transfer
+     * @throws IOException if the authoritative zone transfer fails
+     */
     private LiveZone load(String zone, String nameserver, TsigKey tsigKey, boolean includeSoa) throws IOException {
         Name zoneName = nameNormalizer.toDnsName(ensureTrailingDot(zone));
         ZoneTransferIn transfer = ZoneTransferIn.newAXFR(

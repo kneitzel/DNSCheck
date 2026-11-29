@@ -8,12 +8,23 @@ import lombok.Setter;
 @Getter
 @Setter
 public class CatalogEntryModel {
+    /** Zone identifier displayed in the catalog. */
     private String zone = "";
+    /** Configured server providing authoritative DNS data. */
     private String nameserver = "";
+    /** Name of the local TSIG key file for this zone. */
     private String keyFile = "";
+    /** Whether the underlying definition passed local validation. */
     private boolean valid;
+    /** Catalog diagnostic when the definition could not be opened. */
     private String error = "";
 
+    /**
+     * Converts a local directory entry into its desktop catalog representation.
+     *
+     * @param entry local catalog row for the selected zone
+     * @return desktop representation of the catalog entry
+     */
     public static CatalogEntryModel from(LocalZoneDirectory.Entry entry) {
         CatalogEntryModel model = new CatalogEntryModel();
         model.setZone(entry.zone());
@@ -24,6 +35,11 @@ public class CatalogEntryModel {
         return model;
     }
 
+    /**
+     * Provides the catalog reference used to identify the selected zone.
+     *
+     * @return zone identifier used by the catalog
+     */
     public String getCatalogRef() {
         return zone;
     }

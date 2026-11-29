@@ -23,30 +23,57 @@ import java.nio.file.Path;
 /** A merged file/live record view with explicit popup editing and background network operations. */
 @Singleton
 public class ZoneController implements HasViewModel {
+    /** Shared application state for directory, preferences and view services. */
     private final Desk desk;
+    /** Local definition and live DNS operations used by this editor. */
     private final ZoneFiles zoneFiles;
+    /** View model used to bind the current editor to its controls. */
     private ViewModel viewModel;
+    /** Editable zone model displayed by this controller. */
     private ZoneEditor editor;
+    /** Most recent live records used to merge the displayed rows. */
     private LiveZone liveSnapshot;
+    /** Generation identifying the latest requested live refresh. */
     private long loadSequence;
+    /** Whether this controller has already been disposed. */
     private boolean closed;
+    /** Whether the tab is handling a pending close decision. */
     private boolean closing;
+    /** Receives status from editor actions for display in the catalog. */
     private java.util.function.Consumer<String> status = text -> {};
+    /** Whether an initial live read has been requested. */
     private boolean liveRequested;
+    /** Outstanding editor operation observed during navigation and close. */
     private java.util.concurrent.CompletableFuture<Boolean> operation =
             java.util.concurrent.CompletableFuture.completedFuture(true);
 
+    /** Localized strings used by the zone editor. */
     @FXML private Messages resources;
+    /** Root node of the zone editor loaded from FXML. */
     @FXML private VBox zoneRoot;
+    /** Indicator showing live DNS state and diagnostics. */
     @FXML private Label liveStatus;
+    /** Selector for the local key used for zone operations. */
     @FXML private ComboBox<String> keyFileField;
+    /** Previews reconciliation using the persisted file. */
     @FXML private Button dryRunFileButton;
+    /** Reconciles live DNS using the persisted file. */
     @FXML private Button reconcileFileButton;
+    /** Previews reconciliation using the editor action. */
     @FXML private Button dryRunButton;
+    /** Applies reconciliation from the editor action. */
     @FXML private Button reconcileButton;
+    /** Table control for merged local and live records. */
     @FXML private de.neitzel.fx.view.DataGrid<String, RecordRow> recordTable;
+    /** Configures the NeitzelLib grid for record data and actions. */
     private ZoneRecordGrid records;
 
+    /**
+     * Connects a zone view to shared desktop and file services.
+     *
+     * @param desk desktop session and its shared services
+     * @param zoneFiles file and DNS service for the local desktop catalog
+     */
     @Inject
     public ZoneController(Desk desk, ZoneFiles zoneFiles) {
         this.desk = desk;
@@ -70,18 +97,45 @@ public class ZoneController implements HasViewModel {
         icon(reconcileButton, "zone.apply", "M8,1 L3,9 H8 L7,16 L14,6 H9 Z");
     }
 
+    /**
+     * Exposes the editable zone currently displayed by the tab.
+     *
+     * @return zone model attached to the current editor
+     */
     ZoneEditor editor() { return editor; }
 
+    /**
+     * Sets the destination for user-visible status updates.
+     *
+     * @param status status information associated with the operation
+     */
     void setStatus(java.util.function.Consumer<String> status) { this.status = status; }
 
+    /**
+     * Presents an editor failure through the configured status channel.
+     *
+     * @param error diagnostic explaining why an entry or action failed
+     */
     void reportError(String error) { note(Message.Severity.ERROR, error); }
 
+    /**
+     * Refreshes the selectable TSIG key filenames.
+     *
+     * @param available key filenames available in the local directory
+     */
     void refreshKeys(java.util.List<String> available) {
         String current = editor.getKeyFile();
         keyFileField.getItems().setAll(available);
         keyFileField.setValue(current);
     }
 
+    /**
+     * Sets a localized accessible label and graphical icon on a button.
+     *
+     * @param button control to configure
+     * @param text text supplied to the operation
+     * @param path path to the icon resource
+     */
     private void icon(Button button, String text, String path) {
         var graphic = new javafx.scene.shape.SVGPath();
         graphic.setContent(path);
@@ -93,6 +147,11 @@ public class ZoneController implements HasViewModel {
         button.focusedProperty().addListener((observable, previous, focused) -> status.accept(focused ? button.getAccessibleText() : ""));
     }
 
+    /**
+     * Reloads the backing definition after resolving outstanding edits.
+     *
+     * @param discard whether unsaved editor changes may be discarded
+     */
     void reload(boolean discard) {
         if (closed) return;
         if (editor.isApplying()) {
@@ -119,6 +178,7 @@ public class ZoneController implements HasViewModel {
         }
     }
 
+    /** Replaces the editor contents with the current definition on disk. */
     @FXML public void reloadFromDisk() {
         if (editor.isDirty()) {
             Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION, resources.text("dialog.discardAsk"));
@@ -128,7 +188,9 @@ public class ZoneController implements HasViewModel {
         reload(true);
     }
 
+    /** Remembers activation requested before the view is ready. */
     private boolean activationPending;
+    /** Activates the tab and requests its initial live read when ready. */
     void activated() {
         if (liveRequested || activationPending || closed) return;
         activationPending = true;
@@ -138,15 +200,22 @@ public class ZoneController implements HasViewModel {
         }));
     }
 
+    /**
+     * Blocks conflicting editor actions during a close decision.
+     *
+     * @param closing whether closing is in progress
+     */
     void setClosing(boolean closing) {
         this.closing = closing;
         updateDisabled();
     }
 
+    /** Updates action availability to reflect the editor and operation state. */
     private void updateDisabled() {
         zoneRoot.setDisable(closing || editor.isApplying());
     }
 
+    /** Releases the editor and prevents late callbacks from changing its view. */
     void disposed() {
         status.accept("");
         closed = true;
@@ -154,8 +223,14 @@ public class ZoneController implements HasViewModel {
         records.close();
     }
 
+    /**
+     * Exposes pending work to the close and navigation handlers.
+     *
+     * @return completion indicating whether the pending operation succeeded
+     */
     java.util.concurrent.CompletionStage<Boolean> pendingOperation() { return operation; }
 
+    /** Requests a background refresh of the authoritative record snapshot. */
     @FXML public void refreshLive() {
         if (!records.ready().toCompletableFuture().isDone() || records.ready().toCompletableFuture().isCompletedExceptionally()) {
             liveStatus.setText("Restore or reset grid settings before loading records."); return;
@@ -165,6 +240,7 @@ public class ZoneController implements HasViewModel {
         refreshUsingSavedSettings();
     }
 
+    /** Reads live DNS using the last saved server and key settings. */
     void refreshUsingSavedSettings() {
         if (closed) return;
         if (!records.ready().toCompletableFuture().isDone() || records.ready().toCompletableFuture().isCompletedExceptionally()) {
@@ -198,14 +274,27 @@ public class ZoneController implements HasViewModel {
         });
     }
 
+    /**
+     * Checks whether an asynchronous result still belongs to the current editor generation.
+     *
+     * @param opened editor associated with the original asynchronous request
+     * @param sequence generation recorded when the operation was requested
+     * @return whether the response may still update this view
+     */
     private boolean current(ZoneEditor opened, long sequence) {
         return editor == opened && !closed && sequence == loadSequence;
     }
 
+    /**
+     * Builds the definition used by the current operation.
+     *
+     * @return current definition used for the zone operation
+     */
     private ZoneDefinition definition() {
         return editor.getDiskDefinition() == null ? editor.toDefinition() : editor.getDiskDefinition();
     }
 
+    /** Refreshes the grid from the local definition and latest live data. */
     private void showRows() {
         var merged = RecordRow.merge(definition(), liveSnapshot);
         records.show(merged);
@@ -215,23 +304,41 @@ public class ZoneController implements HasViewModel {
         rows.setAll(merged);
     }
 
+    /** Opens the dialog for a new DNS record or removal marker. */
     @FXML public void addRecord() { showRecord(null); }
+    /** Opens the selected record for inspection or editing. */
     @FXML public void editRecord() {
         RecordRow selected = records.grid().selectedElementProperty().get();
         if (selected == null) { note(Message.Severity.WARN, "Select a record to view its details."); return; }
         showRecord(selected);
     }
 
+    /**
+     * Builds the dialog for a new or existing grid row.
+     *
+     * @param row record row or form position to present
+     * @return initialized record dialog
+     */
     protected RecordDialog dialog(RecordRow row) {
         return new RecordDialog(zoneRoot.getScene() == null ? null : zoneRoot.getScene().getWindow(), editor.getZone(), row, resources.localizer().forClass(RecordDialog.class));
     }
 
+    /**
+     * Shows the record dialog and applies a confirmed edit.
+     *
+     * @param row record row or form position to present
+     */
     private void showRecord(RecordRow row) {
         if (editor.isApplying()) return;
         if (editor.isDirty()) { note(Message.Severity.WARN, "Save zone settings before editing records."); return; }
         dialog(row).showAndWait().ifPresent(this::apply);
     }
 
+    /**
+     * Executes the selected file and live-DNS portions of a record edit.
+     *
+     * @param request confirmed record edit and its selected destinations
+     */
     private void apply(RecordChange request) {
         final Path directory;
         try { directory = desk.requireLoadedDirectory(); }
@@ -276,15 +383,26 @@ public class ZoneController implements HasViewModel {
         });
     }
 
+    /** Writes the editor draft to the local definition. */
     @FXML public void save() {
         if (editor.isApplying()) return;
         if (write()) { note(Message.Severity.INFO, "Zone settings saved."); refreshLive(); }
     }
+    /** Previews the editor's reconciliation plan. */
     @FXML public void dryRun() { run(true, true); }
+    /** Applies the editor's reconciliation plan. */
     @FXML public void reconcile() { run(false, true); }
+    /** Previews reconciliation against the saved definition. */
     @FXML public void dryRunFile() { run(true, false); }
+    /** Applies reconciliation against the saved definition. */
     @FXML public void reconcileFile() { run(false, false); }
 
+    /**
+     * Runs the chosen reconciliation mode with optional persistence beforehand.
+     *
+     * @param dryRun whether to compute changes without writing them to DNS
+     * @param saveFirst whether to persist the draft before reconciliation
+     */
     private void run(boolean dryRun, boolean saveFirst) {
         if (editor.isApplying()) { note(Message.Severity.WARN, "A record operation is already running."); return; }
         final Path directory;
@@ -313,14 +431,31 @@ public class ZoneController implements HasViewModel {
         });
     }
 
+    /**
+     * Writes local changes and reports whether the operation succeeded.
+     *
+     * @return whether the file write succeeded
+     */
     private boolean write() {
         try { zoneFiles.save(editor); return true; }
         catch (RuntimeException | IOException failure) { note(Message.Severity.ERROR, text(failure)); return false; }
     }
+    /**
+     * Publishes localized action feedback with the specified severity.
+     *
+     * @param severity severity assigned to the status message
+     * @param message diagnostic or progress text shown to the operator
+     */
     private void note(Message.Severity severity, String message) {
         viewModel.addMessage(new Message(severity, message, "records"));
         Attributes.set(viewModel, "outcome", message);
     }
+    /**
+     * Extracts a diagnostic for a failed zone operation.
+     *
+     * @param failure cause of the failed operation
+     * @return readable failure message
+     */
     private static String text(Exception failure) {
         return failure.getMessage() == null || failure.getMessage().isBlank() ? failure.getClass().getSimpleName() : failure.getMessage();
     }

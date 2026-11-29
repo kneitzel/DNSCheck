@@ -54,6 +54,8 @@ class ZoneKeyPickerApiTest {
 
     /**
      * Clears and recreates the test key directory and the zone catalog.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @BeforeEach
     void cleanDirs() throws Exception {
@@ -141,6 +143,8 @@ class ZoneKeyPickerApiTest {
 
     /**
      * The missing-key summary lists only keys for zones the operator can read, while an admin sees both missing keys.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     void missingKeySummaryIsScopedToReadableZones() throws Exception {
@@ -195,6 +199,8 @@ class ZoneKeyPickerApiTest {
 
     /**
      * Creating a zone stores the scoped key path, and deleting a TSIG key that a zone definition references is rejected.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     void deleteKeyBlockedWhenReferencedAndZoneCreateStoresScopedKeyFile() throws Exception {
@@ -277,6 +283,7 @@ class ZoneKeyPickerApiTest {
      * Deletes a directory tree when the path is a directory.
      *
      * @param dir directory to delete.
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     private static void cleanDir(Path dir) throws Exception {
         if (!Files.isDirectory(dir)) {

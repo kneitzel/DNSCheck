@@ -13,7 +13,7 @@ import de.neitzel.dnscheck.service.auth.entity.Operator;
 import de.neitzel.dnscheck.service.zone.ZoneCatalogSupport;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import org.jboss.logging.Logger;
+import lombok.extern.jbosslog.JBossLog;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -24,13 +24,9 @@ import java.util.List;
 /**
  * Checks TSIG key file references in the zone catalog before deletion, reconciliation, and zone definition edits.
  */
+@JBossLog
 @ApplicationScoped
 public class KeyUsageService {
-
-    /**
-     * Logger for key file references that block deletion of a key file.
-     */
-    private static final Logger LOG = Logger.getLogger(KeyUsageService.class);
 
     /**
      * Opens the zone catalog and resolves the keys directory used to locate key files.
@@ -60,7 +56,7 @@ public class KeyUsageService {
             }
             List<CatalogEntryIdentity> identities =
                     refs.stream().map(ZoneKeyReferenceScanner.KeyReference::entry).toList();
-            LOG.warnf(
+            log.warnf(
                     "Key delete blocked for %s; referenced by %s",
                     scopedKeyPath,
                     identities.stream()

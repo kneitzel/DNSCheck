@@ -80,6 +80,8 @@ class AdminApiTest {
 
     /**
      * Stubs live zone loading with an empty live zone.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @BeforeEach
     void stubLiveZone() throws Exception {
@@ -89,6 +91,8 @@ class AdminApiTest {
 
     /**
      * Writes the group owner folder's zone definition and removes leftover operators, groups, and grants.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(0)
@@ -334,6 +338,8 @@ class AdminApiTest {
 
     /**
      * The zone-create global right lets the operator create a zone definition in that operator's owner folder, and another operator does not see it in the zone catalog.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @Test
     @Order(7)

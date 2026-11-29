@@ -245,6 +245,9 @@ public final class OpenApiContractSupport {
 
     /**
      * Holds the validator and the operations indexed from the published contract.
+     *
+     * @param validator validator enforcing the API contract
+     * @param operations operations described by the API contract
      */
     private record ContractContext(
             /**
@@ -258,6 +261,10 @@ public final class OpenApiContractSupport {
 
     /**
      * Holds one published operation's method, path template, and success status codes.
+     *
+     * @param method HTTP method for the operation
+     * @param pathTemplate API route template matched by the operation
+     * @param successStatusCodes HTTP status codes representing success
      */
     private record OperationDefinition(
             /**

@@ -18,6 +18,11 @@ public record ZoneReconciliationResult(
 
     /**
      * Stores an immutable copy of the planned-change descriptions.
+     *
+     * @param zoneName name identifying the DNS zone
+     * @param outcome classification of remote command completion
+     * @param plannedChanges DNS updates computed during reconciliation
+     * @param errorMessage diagnostic describing the failure, when present
      */
     public ZoneReconciliationResult {
         plannedChanges = List.copyOf(plannedChanges);

@@ -20,22 +20,54 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 /** Validates and installs files in the selected desktop directory. */
 public final class LocalFileImport {
+    /** Parses BIND key content before allowing an import. */
     private final BindKeyFileParser keys = new BindKeyFileParser();
+    /** Checks imported JSON against the local zone definition format. */
     private final ZoneDefinitionStore definitions = ZoneDefinitionStore.localDirectoryStore();
 
-    public enum Kind { KEY, ZONE }
+    /** Classifies the file to be installed in the local directory. */
+    public enum Kind {
+        /** A TSIG key file used to authenticate DNS operations. */
+        KEY,
+        /** A local JSON zone definition. */
+        ZONE
+    }
 
     /** File material stays local and is never presented as diagnostic text. */
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     public static final class Pending {
+        /** Validated destination within the selected local folder. */
         private final Path target;
+        /** Distinguishes a zone import from a TSIG key import. */
         private final Kind kind;
+        /** Validated bytes to write when the operator confirms the import. */
         private final byte[] content;
 
+        /**
+         * Identifies the destination that would be written by this import.
+         *
+         * @return destination file for this import
+         */
         public Path target() { return target; }
+        /**
+         * Identifies the kind of validated file being imported.
+         *
+         * @return import category
+         */
         public Kind kind() { return kind; }
+        /**
+         * Checks whether installing the pending import would replace an existing file.
+         *
+         * @return whether a destination entry already exists
+         */
         public boolean exists() { return Files.exists(target, LinkOption.NOFOLLOW_LINKS); }
 
+        /**
+         * Writes the validated content subject to the specified replacement policy.
+         *
+         * @param replace whether an existing destination may be overwritten
+         * @throws IOException if validation fails or the local file operation cannot complete
+         */
         public void install(boolean replace) throws IOException {
             Path temp = Files.createTempFile(target.getParent(), ".dnscheck-import-", ".tmp");
             try {
@@ -48,11 +80,23 @@ public final class LocalFileImport {
         }
     }
 
+    /**
+     * Determines whether the dropped filename is a supported zone or key format.
+     *
+     * @param file filesystem location being inspected
+     * @return whether this filename has a supported extension
+     */
     public static boolean supports(Path file) {
         String name = file.getFileName().toString();
         return name.endsWith(".key") || name.endsWith(".domain");
     }
 
+    /**
+     * Derives a suggested key filename from pasted BIND key text.
+     *
+     * @param text text supplied to the operation
+     * @return suggested local key filename
+     */
     public String keyName(String text) {
         try {
             String name = keys.parseContent(text).name().replaceAll("[^a-zA-Z0-9._-]", "_");
@@ -62,11 +106,28 @@ public final class LocalFileImport {
         }
     }
 
+    /**
+     * Validates pasted key material and prepares an import into the selected folder.
+     *
+     * @param directory local folder containing zone definitions and keys
+     * @param filename local filename, relative to the selected folder
+     * @param text text supplied to the operation
+     * @return validated pending import
+     * @throws IOException if validation fails or the local file operation cannot complete
+     */
     public Pending pastedKey(Path directory, String filename, String text) throws IOException {
         validateKey(text);
         return new Pending(directory.resolve(filename(filename, ".key")), Kind.KEY, text.getBytes(UTF_8));
     }
 
+    /**
+     * Validates a dropped file before proposing its destination.
+     *
+     * @param directory local folder containing zone definitions and keys
+     * @param source source file to read or import
+     * @return validated pending import
+     * @throws IOException if validation fails or the local file operation cannot complete
+     */
     public Pending droppedFile(Path directory, Path source) throws IOException {
         if (!supports(source) || !Files.isRegularFile(source)) throw new IOException("Choose a .key or .domain file.");
         String name = source.getFileName().toString();
@@ -89,6 +150,15 @@ public final class LocalFileImport {
         }
     }
 
+    /**
+     * Creates the first definition for a zone using the selected server and local key.
+     *
+     * @param directory local folder containing zone definitions and keys
+     * @param zone DNS zone to read, edit or reconcile
+     * @param nameserver authoritative server used to read or reconcile the zone
+     * @param key TSIG key or local key reference used for the operation
+     * @throws IOException if validation fails or the local file operation cannot complete
+     */
     public void createZone(Path directory, String zone, String nameserver, String key) throws IOException {
         String name = validateZoneName(zone.strip()) + ".domain";
         new LocalZoneDirectory(directory).readKey(key);
@@ -103,6 +173,13 @@ public final class LocalFileImport {
         }
     }
 
+    /**
+     * Lists usable key filenames for the local zone creation dialog.
+     *
+     * @param directory local folder containing zone definitions and keys
+     * @return filenames available for local TSIG key selection
+     * @throws IOException if the required local definition or key cannot be accessed or parsed
+     */
     public List<String> keyFiles(Path directory) throws IOException {
         LocalZoneDirectory local = new LocalZoneDirectory(directory);
         try (var paths = Files.list(directory)) {
@@ -111,12 +188,25 @@ public final class LocalFileImport {
         }
     }
 
+    /**
+     * Normalizes the proposed zone name and checks its DNS syntax.
+     *
+     * @param value input value to validate or convert
+     * @return validated zone name
+     * @throws IOException if validation fails or the local file operation cannot complete
+     */
     private static String validateZoneName(String value) throws IOException {
         String zone = SafeNames.requireZoneName(value);
         Name.fromString(zone, Name.root);
         return zone;
     }
 
+    /**
+     * Parses the supplied text to verify that it describes a TSIG key.
+     *
+     * @param text text supplied to the operation
+     * @throws IOException if validation fails or the local file operation cannot complete
+     */
     private void validateKey(String text) throws IOException {
         try {
             var key = keys.parseContent(text);
@@ -127,6 +217,13 @@ public final class LocalFileImport {
         }
     }
 
+    /**
+     * Checks whether a named local file contains a usable TSIG key.
+     *
+     * @param directory local folder containing zone definitions and keys
+     * @param name name used to identify the current entry
+     * @return whether the directory contains a valid named key
+     */
     private static boolean validKey(LocalZoneDirectory directory, String name) {
         try {
             directory.readKey(name);
@@ -136,6 +233,13 @@ public final class LocalFileImport {
         }
     }
 
+    /**
+     * Validates an import filename and its required extension.
+     *
+     * @param value input value to validate or convert
+     * @param suffix required filename ending
+     * @return validated filename with the expected suffix
+     */
     private static String filename(String value, String suffix) {
         String name = localFilename(value.strip());
         if (!name.endsWith(suffix) || name.length() == suffix.length()) {
@@ -144,6 +248,12 @@ public final class LocalFileImport {
         return name;
     }
 
+    /**
+     * Rejects path traversal and accepts only a single local filename.
+     *
+     * @param name name used to identify the current entry
+     * @return validated single-component filename
+     */
     private static String localFilename(String name) {
         if (name.isBlank() || name.contains("/") || name.contains("\\") || name.equals(".")
                 || name.equals("..") || Path.of(name).getRoot() != null) {

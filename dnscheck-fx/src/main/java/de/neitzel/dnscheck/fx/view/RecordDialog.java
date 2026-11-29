@@ -16,24 +16,52 @@ import javafx.stage.Window;
 
 /** One details/edit dialog for stored entries, live records, removal markers and new records. */
 public class RecordDialog extends Dialog<RecordChange> {
+    /** Zone definition supplying defaults and validation context. */
     private final String zone;
+    /** Existing row being edited, when present. */
     private final RecordRow original;
+    /** Input for the DNS owner name. */
     private final TextField name = new TextField();
+    /** Input for the record type. */
     private final TextField type = new TextField();
+    /** Input for expected record data. */
     private final TextArea rdata = new TextArea();
+    /** Input for the record's TTL policy. */
     private final TextField ttl = new TextField();
+    /** Input for the removal marker's data pattern. */
     private final TextField pattern = new TextField();
+    /** Selects removal-marker editing. */
     private final CheckBox removal = new CheckBox();
+    /** Selects persistence of the change in the local definition. */
     private final CheckBox store = new CheckBox();
+    /** Selects applying the change to live DNS. */
     private final CheckBox online = new CheckBox();
+    /** Displays validation failures while keeping the dialog open. */
     private final Label error = new Label();
+    /** Tracks whether the current record can be edited. */
     private boolean editing;
+    /** Last record change accepted by dialog validation. */
     private RecordChange validated;
 
+    /**
+     * Opens the record editor for the supplied owner, zone and optional row.
+     *
+     * @param owner parent window for modal UI
+     * @param zone DNS zone to read, edit or reconcile
+     * @param original existing record row, if editing an entry
+     */
     public RecordDialog(Window owner, String zone, RecordRow original) {
         this(owner, zone, original, de.neitzel.dnscheck.fx.DnsCheckFxApp.languages(null).forClass(RecordDialog.class));
     }
 
+    /**
+     * Creates the record editor with the given localized resources.
+     *
+     * @param owner parent window for modal UI
+     * @param zone DNS zone to read, edit or reconcile
+     * @param original existing record row, if editing an entry
+     * @param resources localized text used by the desktop UI
+     */
     RecordDialog(Window owner, String zone, RecordRow original, Messages resources) {
         this.zone = zone;
         this.original = original;
@@ -121,6 +149,7 @@ public class RecordDialog extends Dialog<RecordChange> {
         updateFields();
     }
 
+    /** Updates enabled fields when edit mode, record kind or destinations change. */
     private void updateFields() {
         name.setEditable(editing); type.setEditable(editing); rdata.setEditable(editing); ttl.setEditable(editing); pattern.setEditable(editing);
         removal.setDisable(!editing); store.setDisable(!editing); online.setDisable(!editing);

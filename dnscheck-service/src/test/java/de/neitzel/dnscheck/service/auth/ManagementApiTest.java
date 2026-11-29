@@ -48,6 +48,8 @@ class ManagementApiTest {
 
     /**
      * Stubs an empty live zone and writes the admin owner folder's zone definition.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @BeforeEach
     void stubLiveZone() throws Exception {

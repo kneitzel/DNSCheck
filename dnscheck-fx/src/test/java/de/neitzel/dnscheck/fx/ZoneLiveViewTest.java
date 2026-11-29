@@ -22,21 +22,41 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Checks asynchronous live records, grid persistence and editor close decisions. */
 class ZoneLiveViewTest {
+    /** Isolated directory for live-view preferences and zone files. */
     @TempDir Path temp;
+    /** Asynchronous UI failures collected during the test. */
     private final java.util.Queue<Throwable> fxErrors = new java.util.concurrent.ConcurrentLinkedQueue<>();
+    /** Exception handler restored when the UI test completes. */
     private Thread.UncaughtExceptionHandler previousHandler;
+    /** Grid configuration services requiring cleanup after the scenario. */
     private final java.util.List<GridApplicationConfiguration> gridConfigurations = new java.util.ArrayList<>();
+    /**
+     * Captures JavaFX thread exceptions for assertion by the fixture.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @org.junit.jupiter.api.BeforeEach void captureFxErrors() throws Exception {
         onFx(() -> {previousHandler = Thread.currentThread().getUncaughtExceptionHandler();
             Thread.currentThread().setUncaughtExceptionHandler((t,e) -> fxErrors.add(e));return null;});
     }
+    /**
+     * Initializes JavaFX before opening the editor.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @BeforeAll static void toolkit() throws Exception {
         Platform.setImplicitExit(false);
         CountDownLatch started = new CountDownLatch(1);
         try { Platform.startup(started::countDown); } catch (IllegalStateException running) { started.countDown(); }
         assertTrue(started.await(10, TimeUnit.SECONDS));
     }
+    /**
+     * Closes fixture windows and releases shared grid settings.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @AfterEach void closeWindows() throws Exception {
         onFx(() -> {
             for (Window window : List.copyOf(Window.getWindows())) window.hide();
@@ -46,6 +66,11 @@ class ZoneLiveViewTest {
         for (var configuration : gridConfigurations) configuration.closeAsync().toCompletableFuture().get(5, TimeUnit.SECONDS);
         assertTrue(fxErrors.isEmpty(), fxErrors.toString());
     }
+    /**
+     * The editor opens immediately and merges styled live rows after background loading.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test void opensImmediatelyAndLoadsMergedColoredRowsInTheBackground() throws Exception {
         Fixture f = fixture();
         onFx(() -> {
@@ -71,6 +96,11 @@ class ZoneLiveViewTest {
             return null;
         });
     }
+    /**
+     * An AXFR failure retains file records and distinguishes unknown live state.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test void failedAxfrLeavesFileRecordsAndDistinguishesUnknownLiveState() throws Exception {
         Fixture f = fixture();
         f.files().response.completeExceptionally(new IOException("AXFR unavailable"));
@@ -83,6 +113,11 @@ class ZoneLiveViewTest {
             return null;
         });
     }
+    /**
+     * A file-only record edit persists and refreshes the view without DNS changes.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test void newRecordPopupFileOnlyApplyPersistsAndRefreshesTheTableWithoutDns() throws Exception {
         Fixture f = fixture();
         f.files().response.complete(live());
@@ -111,6 +146,11 @@ class ZoneLiveViewTest {
         onFx(() -> { assertFalse(f.desk().zone().isDirty()); assertFalse(f.desk().zone().isApplying()); return null; });
     }
 
+    /**
+     * Sorting and filters apply across pages and survive a live refresh.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test void filtersAndSortCoverOtherPagesAndSurviveLiveRefresh() throws Exception {
         Fixture f = fixture();
         var records = new java.util.ArrayList<>(live().records());
@@ -186,6 +226,11 @@ class ZoneLiveViewTest {
         assertFalse(f.desk().zone().isDirty());
     }
 
+    /**
+     * New editors share saved setup while existing editors retain their layout.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test void savedSetupIsSharedButAlreadyOpenZoneKeepsItsOwnLayout() throws Exception {
         Fixture first=fixture();first.files().response.complete(live());assertTrue(first.loaded().await(5,TimeUnit.SECONDS));
         onFx(()->{first.table().setColumnWidth("name",new ColumnWidth.Explicit(240));
@@ -210,6 +255,11 @@ class ZoneLiveViewTest {
         first.desk().getGridConfiguration().flushAsync().toCompletableFuture().get(5,TimeUnit.SECONDS);
     }
 
+    /**
+     * Unreadable settings block initial queries and AXFR until explicitly reset.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test void unreadableSetupBlocksInitialQueriesAndAxfrUntilExplicitReset() throws Exception {
         Fixture f=fixture(true);
         CountDownLatch errorShown=new CountDownLatch(1);
@@ -235,6 +285,11 @@ class ZoneLiveViewTest {
         assertEquals(List.of("type"),store.load(new GridSetupStore.Key("dnscheck.zone-records",null)).setup().grouping().columns());
     }
 
+    /**
+     * Folder changes preserve the shared grid settings service and slot.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test void switchingFoldersKeepsApplicationSettingsServiceAndRestoresTheSharedSlot() throws Exception {
         Fixture f=fixture();f.files().response.complete(live());assertTrue(f.loaded().await(5,TimeUnit.SECONDS));
         onFx(()->{f.table().setColumnWidth("name",new ColumnWidth.Explicit(245));return null;});
@@ -263,6 +318,11 @@ class ZoneLiveViewTest {
         });
     }
 
+    /**
+     * A failed grid flush permits cancellation or retry with domain close checks intact.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test void quitFlushFailureAllowsCancelThenRetryWithoutSkippingDomainChecks() throws Exception {
         var fault=failingConfiguration();Fixture f=fixture(false,fault.configuration());
         f.files().response.complete(live());assertTrue(f.loaded().await(5,TimeUnit.SECONDS));
@@ -282,6 +342,11 @@ class ZoneLiveViewTest {
         assertEquals(new ColumnWidth.Explicit(255),fault.store().load(new GridSetupStore.Key("dnscheck.zone-records",null)).setup().columns().stream().filter(c->c.id().equals("name")).findFirst().orElseThrow().width());
     }
 
+    /**
+     * Explicitly discarding grid preferences drops only pending settings writes.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test void explicitQuitWithoutGridSettingsDiscardsOnlyPendingSetupWrites() throws Exception {
         var fault=failingConfiguration();Fixture f=fixture(false,fault.configuration());
         f.files().response.complete(live());assertTrue(f.loaded().await(5,TimeUnit.SECONDS));
@@ -294,8 +359,20 @@ class ZoneLiveViewTest {
         assertFalse(Files.exists(fault.store().path(new GridSetupStore.Key("dnscheck.zone-records",null))));
     }
 
+    /**
+     * Groups a configuration fixture, injectable failure switch and backing store.
+     *
+     * @param configuration preference storage used by this instance
+     * @param fail switch controlling a simulated persistence failure
+     * @param store whether to persist the edit in the local zone definition
+     */
     private record FailureConfiguration(GridApplicationConfiguration configuration,java.util.concurrent.atomic.AtomicBoolean fail,
                                         de.neitzel.gson.grid.JsonGridSetupStore store) {}
+    /**
+     * Creates a settings store whose flush can be failed and later retried.
+     *
+     * @return fixture with a controllable failure switch
+     */
     private FailureConfiguration failingConfiguration(){
         var store=new de.neitzel.gson.grid.JsonGridSetupStore(temp.resolve("grid-settings"),new de.neitzel.gson.grid.GridSetupJson());
         var fail=new java.util.concurrent.atomic.AtomicBoolean();
@@ -306,9 +383,23 @@ class ZoneLiveViewTest {
         };
         return new FailureConfiguration(new GridApplicationConfiguration("DNSCheck",wrapped),fail,store);
     }
+    /**
+     * Locates a button with the specified label inside a dialog pane.
+     *
+     * @param pane dialog pane containing the action buttons
+     * @param text text supplied to the operation
+     * @return matching dialog button
+     */
     private static Button button(DialogPane pane,String text){
         var type=pane.getButtonTypes().stream().filter(item->text.equals(item.getText())).findFirst().orElseThrow();return (Button)pane.lookupButton(type);
     }
+    /**
+     * Exercises the application's quit handling through the test fixture.
+     *
+     * @param fixture loaded desktop test fixture
+     * @return dialog pane for the pending quit decision
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     private static DialogPane requestQuit(Fixture fixture)throws Exception{
         CountDownLatch shown=new CountDownLatch(1);var pane=new java.util.concurrent.atomic.AtomicReference<DialogPane>();
         javafx.collections.ListChangeListener<Window> listener=change->{
@@ -320,6 +411,11 @@ class ZoneLiveViewTest {
         finally{onFx(()->{Window.getWindows().removeListener(listener);return null;});}
     }
 
+    /**
+     * Theme changes preserve record identity, the unsaved draft and domain indicators.
+     *
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     @Test void themesPreserveRecordIdentityDraftsAndDomainIndicators() throws Exception {
         Fixture f = fixture();
         f.files().response.complete(live());assertTrue(f.loaded().await(5,TimeUnit.SECONDS));
@@ -391,12 +487,44 @@ class ZoneLiveViewTest {
         assertEquals(disk,Files.readString(temp.resolve("example.com.domain")),"Themes must not save zone edits");
     }
 
+    /**
+     * Captures controls, selection and editor state compared across a theme switch.
+     *
+     * @param root root node of the view under inspection
+     * @param field editor control tracked across a palette change
+     * @param table grid displaying the merged records
+     * @param items displayed record rows captured before changing theme
+     * @param selected selected row retained by the fixture
+     * @param themes application theme controller
+     * @param dialog dialog being inspected or updated
+     */
     private record ThemeState(javafx.scene.Parent root, TextField field, DataGrid<String, RecordRow> table,
         List<RecordRow> items, RecordRow selected,
         Menu themes, RecordDialog dialog) {}
 
+    /**
+     * Creates an editor fixture with a pending live response.
+     *
+     * @return loaded zone-view fixture
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     private Fixture fixture() throws Exception { return fixture(false); }
+    /**
+     * Creates a fixture with selectable initial grid settings corruption.
+     *
+     * @param corruptSetup whether to seed an unreadable grid preference
+     * @return loaded zone-view fixture
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     private Fixture fixture(boolean corruptSetup) throws Exception { return fixture(corruptSetup,null); }
+    /**
+     * Loads a zone view with the selected preferences and controlled live reader.
+     *
+     * @param corruptSetup whether to seed an unreadable grid preference
+     * @param suppliedConfiguration grid preference service supplied by the fixture
+     * @return loaded zone-view fixture
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     private Fixture fixture(boolean corruptSetup, GridApplicationConfiguration suppliedConfiguration) throws Exception {
         if(corruptSetup){
             var store=new de.neitzel.gson.grid.JsonGridSetupStore(temp.resolve("grid-settings"),new de.neitzel.gson.grid.GridSetupJson());
@@ -457,19 +585,42 @@ class ZoneLiveViewTest {
         assertTrue(liveStarted.await(5, TimeUnit.SECONDS));
         return result;
     }
+    /**
+     * Expands record type groups to expose their visible records.
+     *
+     * @param table grid displaying the merged records
+     */
     private static void expandTypes(DataGrid<String, RecordRow> table) {
         rows(table).stream().map(RecordRow::type).distinct().forEach(type -> table.setExpanded(
                 new GroupPath(List.of(new GroupPath.Segment("type", new FilterValue.Text(type)))), true));
         table.applyCss(); table.layout();
     }
+    /**
+     * Extracts the visible grid rows for assertions.
+     *
+     * @param table grid displaying the merged records
+     * @return displayed grid rows
+     */
     private static List<RecordRow> rows(DataGrid<String, RecordRow> table) {
         var result = table.stateProperty().get().result();
         return result == null ? List.of() : result.rows().stream().map(GridRow::model).toList();
     }
+    /**
+     * Selects the specified row in the zone-record grid.
+     *
+     * @param table grid displaying the merged records
+     * @param selected selected row retained by the fixture
+     */
     private static void select(DataGrid<String, RecordRow> table, RecordRow selected) {
         table.select(table.stateProperty().get().result().rows().stream()
                 .filter(row -> row.model() == selected).findFirst().orElseThrow().key());
     }
+    /**
+     * Waits for initial settings and grid data to become available.
+     *
+     * @param table grid displaying the merged records
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     private static void awaitReady(DataGrid<String, RecordRow> table) throws Exception {
         CountDownLatch ready = new CountDownLatch(1);
         onFx(() -> {
@@ -481,19 +632,46 @@ class ZoneLiveViewTest {
         });
         assertTrue(ready.await(5, TimeUnit.SECONDS), "Grid did not publish a result");
     }
+    /**
+     * Builds the authoritative DNS sample used in live-view assertions.
+     *
+     * @return test zone snapshot
+     */
     private static LiveZone live() {
         return new LiveZone("example.com", 3600, List.of(
                 new DnsRecord("www.example.com.", "A", "192.0.2.1", 600),
                 new DnsRecord("mail.example.com.", "A", "192.0.2.2", 300),
                 new DnsRecord("example.com.", "SOA", "ns.example.com. hostmaster.example.com. 1 60 60 60 60", 300)));
     }
+    /**
+     * Runs an action on the JavaFX thread and propagates its result.
+     *
+     * @param <T> value type carried by the operation
+     * @param action operation to invoke when the action is confirmed
+     * @return result of the FX-thread action
+     * @throws Exception if the fixture cannot be initialized or the desktop operation fails
+     */
     private static <T> T onFx(Callable<T> action) throws Exception {
         FutureTask<T> task = new FutureTask<>(action); Platform.runLater(task); return task.get(10, TimeUnit.SECONDS);
     }
+    /**
+     * Holds the live editor, observed grid state and deferred services.
+     *
+     * @param context application context supplying localization and view services
+     * @param desk desktop session and its shared services
+     * @param view loaded desktop view
+     * @param files service used to access zone definitions
+     * @param table grid displaying the merged records
+     * @param status status information associated with the operation
+     * @param loaded result of loading the local folder or view
+     */
     private record Fixture(ApplicationContext context, Desk desk, LoadedView view, DeferredFiles files,
                            DataGrid<String, RecordRow> table, Label status, CountDownLatch loaded) {}
+    /** Supplies an authoritative read that can be completed by the test. */
     private static class DeferredFiles extends ZoneFiles {
+        /** Gate controlling when the authoritative response becomes available. */
         final CompletableFuture<LiveZone> response = new CompletableFuture<>();
+        /** Number of live read requests observed by the fixture. */
         final AtomicInteger reads = new AtomicInteger();
         @Override public LiveZone readLive(ZoneDefinition definition) throws IOException {
             reads.incrementAndGet();

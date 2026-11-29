@@ -25,6 +25,8 @@ class MissingKeysEmptySummaryApiTest {
 
     /**
      * Clears and recreates the test key directory and the zone catalog.
+     *
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     @BeforeEach
     void cleanDirs() throws Exception {
@@ -64,6 +66,7 @@ class MissingKeysEmptySummaryApiTest {
      * Deletes a directory tree when it exists.
      *
      * @param dir directory to delete.
+     * @throws Exception if preparing the service fixture or invoking the API fails
      */
     private static void cleanDir(Path dir) throws Exception {
         if (!Files.exists(dir)) {

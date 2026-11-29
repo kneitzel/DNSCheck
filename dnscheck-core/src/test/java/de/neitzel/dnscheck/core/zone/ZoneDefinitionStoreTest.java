@@ -17,6 +17,9 @@ class ZoneDefinitionStoreTest {
 
     /**
      * Reading a zone definition normalizes the apex managed record and the deletion marker name to FQDN.
+     *
+     * @param tempDir isolated directory for fixture files
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void readsZoneDefinitionAndNormalizesNames(@TempDir Path tempDir) throws Exception {
@@ -53,6 +56,9 @@ class ZoneDefinitionStoreTest {
 
     /**
      * A zone definition whose zone name does not match the filename is rejected.
+     *
+     * @param tempDir isolated directory for fixture files
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void rejectsFilenameMismatch(@TempDir Path tempDir) throws Exception {

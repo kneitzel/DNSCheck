@@ -28,6 +28,8 @@ class ZoneFilesTest {
 
     /**
      * Saves edited rdata, a numeric TTL, and a deletion marker.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void saveWritesEditedRdataTtlAndADeletionMarker() throws Exception {
@@ -79,6 +81,8 @@ class ZoneFilesTest {
 
     /**
      * Rejects a TTL that is not a number.
+     *
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void saveRejectsATtlThatIsNotANumber() throws Exception {

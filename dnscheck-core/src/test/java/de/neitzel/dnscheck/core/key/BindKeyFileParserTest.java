@@ -15,6 +15,9 @@ class BindKeyFileParserTest {
 
     /**
      * A BIND native key file yields the TSIG key name, algorithm, and secret.
+     *
+     * @param tempDir isolated directory for fixture files
+     * @throws Exception if preparing, reading or updating the test fixture fails
      */
     @Test
     void parsesBindNativeKeyFile(@TempDir Path tempDir) throws Exception {

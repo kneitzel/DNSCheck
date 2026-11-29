@@ -28,21 +28,36 @@ public class Desk {
      */
     private ApplicationContext context;
 
+    /** Folder successfully loaded into the current workspace. */
     private Path loadedDirectory;
 
+    /** Application-level storage for zone-record grid preferences. */
     @lombok.Getter @lombok.Setter
     private de.neitzel.grid.GridApplicationConfiguration gridConfiguration;
 
-    /** Capture pending configuration before loading. */
+    /**
+     * Capture pending configuration before loading.
+     *
+     * @return requested local folder
+     */
     public Path requestedDirectory() {
         return Path.of(catalog.getDirectory()).toAbsolutePath().normalize();
     }
 
-    /** Apply only after a successful load. */
+    /**
+     * Apply only after a successful load.
+     *
+     * @param directory local folder containing zone definitions and keys
+     */
     public void catalogLoaded(Path directory) {
         loadedDirectory = directory;
     }
 
+    /**
+     * Obtains the active folder or rejects an operation attempted before loading one.
+     *
+     * @return successfully loaded local directory
+     */
     public Path requireLoadedDirectory() {
         if (loadedDirectory == null || !loadedDirectory.equals(requestedDirectory())) {
             throw new IllegalStateException("Reload the catalog before using the changed directory.");
