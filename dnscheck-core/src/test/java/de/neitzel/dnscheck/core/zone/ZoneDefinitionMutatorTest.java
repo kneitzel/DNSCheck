@@ -15,6 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class ZoneDefinitionMutatorTest {
 
+    /** Creates the ZoneDefinitionMutatorTest fixture. */
+    ZoneDefinitionMutatorTest() {}
+
     /**
      * Owner folder that holds the zone definitions under test.
      */

@@ -26,6 +26,9 @@ import java.util.List;
 @ApplicationScoped
 public class GroupKeyService {
 
+    /** Creates an instance of {@code GroupKeyService}. */
+    public GroupKeyService() {}
+
     /**
      * Service configuration that supplies the keys directory containing owner folders and key files.
      */

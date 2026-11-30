@@ -15,6 +15,10 @@ import static org.mockito.Mockito.*;
 
 /** Checks the independent file and live-DNS effects of individual record edits. */
 class RecordMutationTest {
+
+    /** Creates the RecordMutationTest fixture. */
+    RecordMutationTest() {}
+
     /** Isolated folder holding editable definitions and keys. */
     @TempDir Path temp;
     /** Mock authoritative source for the live zone snapshot. */

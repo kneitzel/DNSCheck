@@ -19,6 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ZoneRecordLifecycleTest {
 
+    /** Creates the ZoneRecordLifecycleTest fixture. */
+    ZoneRecordLifecycleTest() {}
+
     /**
      * Promotion copies the ad-hoc live record into the zone definition and does not plan a DNS change.
      *

@@ -14,6 +14,9 @@ import jakarta.ws.rs.NotFoundException;
 @ApplicationScoped
 public class RightsSummaryService {
 
+    /** Creates an instance of {@code RightsSummaryService}. */
+    public RightsSummaryService() {}
+
     /**
      * Resolves the signed-in operator and enforces the admin global right for summaries of other accounts.
      */

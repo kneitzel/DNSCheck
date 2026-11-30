@@ -15,6 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ZoneDefinitionCreatorTest {
 
+    /** Creates the ZoneDefinitionCreatorTest fixture. */
+    ZoneDefinitionCreatorTest() {}
+
     /**
      * Owner folder used when creating zone definitions.
      */

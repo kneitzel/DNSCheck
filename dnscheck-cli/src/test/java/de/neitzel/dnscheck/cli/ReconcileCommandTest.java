@@ -9,6 +9,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Exercises CLI reconciliation against a local directory and invalid inputs. */
 class ReconcileCommandTest {
+
+    /** Creates the ReconcileCommandTest fixture. */
+    ReconcileCommandTest() {}
+
     /** Isolated directory for definitions and keys used by the CLI. */
     @TempDir Path temp;
 

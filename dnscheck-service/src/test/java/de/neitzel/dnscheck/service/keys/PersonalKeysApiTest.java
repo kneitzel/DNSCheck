@@ -25,6 +25,9 @@ import static org.hamcrest.CoreMatchers.notNullValue;
 @QuarkusTest
 class PersonalKeysApiTest {
 
+    /** Creates the PersonalKeysApiTest fixture. */
+    PersonalKeysApiTest() {}
+
     /**
      * BIND native key file body used as a valid personal TSIG key.
      */

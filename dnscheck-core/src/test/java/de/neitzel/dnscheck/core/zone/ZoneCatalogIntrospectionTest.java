@@ -17,6 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ZoneCatalogIntrospectionTest {
 
+    /** Creates the ZoneCatalogIntrospectionTest fixture. */
+    ZoneCatalogIntrospectionTest() {}
+
     /**
      * Introspection returns the valid zone definition, the broken file, and the filename mismatch, and ignores a file that is not inside an owner folder.
      *

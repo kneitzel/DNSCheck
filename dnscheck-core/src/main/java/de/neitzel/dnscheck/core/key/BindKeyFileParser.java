@@ -11,6 +11,9 @@ import java.util.regex.Pattern;
  */
 public final class BindKeyFileParser {
 
+    /** Creates an instance of {@code BindKeyFileParser}. */
+    public BindKeyFileParser() {}
+
     /**
      * Matches a BIND {@code key "name" { ... }} block and captures the key name and body.
      */

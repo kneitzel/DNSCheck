@@ -35,6 +35,9 @@ import static org.mockito.Mockito.when;
 @QuarkusTest
 class ZoneOwnershipTransferApiTest {
 
+    /** Creates the ZoneOwnershipTransferApiTest fixture. */
+    ZoneOwnershipTransferApiTest() {}
+
     /**
      * Mock live zone loader that returns an empty live zone for the requested zone.
      */

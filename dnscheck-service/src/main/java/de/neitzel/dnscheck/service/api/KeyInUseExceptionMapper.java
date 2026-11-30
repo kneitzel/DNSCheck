@@ -16,6 +16,9 @@ import java.util.Map;
 @Provider
 public class KeyInUseExceptionMapper implements ExceptionMapper<KeyInUseException> {
 
+    /** Creates an instance of {@code KeyInUseExceptionMapper}. */
+    public KeyInUseExceptionMapper() {}
+
     /**
      * Builds the conflict response for a TSIG key that zone catalog entries still reference.
      *

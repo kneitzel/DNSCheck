@@ -13,6 +13,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class ScopedStoragePathsTest {
 
+    /** Creates the ScopedStoragePathsTest fixture. */
+    ScopedStoragePathsTest() {}
+
     /**
      * A zone name resolves to the JSON zone definition inside the owner folder.
      *

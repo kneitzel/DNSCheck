@@ -24,6 +24,9 @@ import java.util.List;
 @ApplicationScoped
 public class ZoneCatalogService {
 
+    /** Creates an instance of {@code ZoneCatalogService}. */
+    public ZoneCatalogService() {}
+
     /**
      * Resolves the zone catalog directory and opens the zone catalog.
      */

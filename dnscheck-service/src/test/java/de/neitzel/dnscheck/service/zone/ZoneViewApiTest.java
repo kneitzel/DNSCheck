@@ -40,6 +40,9 @@ import static org.mockito.Mockito.doThrow;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ZoneViewApiTest {
 
+    /** Creates the ZoneViewApiTest fixture. */
+    ZoneViewApiTest() {}
+
     /**
      * Owner folder used for the admin's zone definitions.
      */

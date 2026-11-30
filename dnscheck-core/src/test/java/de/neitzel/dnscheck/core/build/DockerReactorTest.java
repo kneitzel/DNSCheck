@@ -11,6 +11,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Validates Maven against the files actually copied before Docker's dependency prefetch. */
 class DockerReactorTest {
+
+    /** Creates the DockerReactorTest fixture. */
+    DockerReactorTest() {}
+
     /** Temporary reactor directory populated with the files copied by Docker. */
     @TempDir Path build;
 

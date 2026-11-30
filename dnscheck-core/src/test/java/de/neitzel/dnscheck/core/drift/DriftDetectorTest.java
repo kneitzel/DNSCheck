@@ -20,6 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class DriftDetectorTest {
 
+    /** Creates the DriftDetectorTest fixture. */
+    DriftDetectorTest() {}
+
     /**
      * Detector used by the drift scenarios.
      */

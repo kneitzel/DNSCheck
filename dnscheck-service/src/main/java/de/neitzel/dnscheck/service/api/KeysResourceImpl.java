@@ -19,6 +19,9 @@ import jakarta.transaction.Transactional;
 @ApplicationScoped
 public class KeysResourceImpl implements KeysResource {
 
+    /** Creates an instance of {@code KeysResourceImpl}. */
+    public KeysResourceImpl() {}
+
     /**
      * Requires an authenticated operator before key summaries are returned.
      */

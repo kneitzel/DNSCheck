@@ -12,6 +12,9 @@ import jakarta.inject.Inject;
 @ApplicationScoped
 public class ZoneViewResourceImpl implements ZoneViewResource {
 
+    /** Creates an instance of {@code ZoneViewResourceImpl}. */
+    public ZoneViewResourceImpl() {}
+
     /**
      * Loads a zone view after the zone right read is checked.
      */

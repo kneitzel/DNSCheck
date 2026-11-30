@@ -29,6 +29,9 @@ import static org.hamcrest.CoreMatchers.nullValue;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class CancelPendingMfaApiTest {
 
+    /** Creates the CancelPendingMfaApiTest fixture. */
+    CancelPendingMfaApiTest() {}
+
     /**
      * Username of the operator who cancels MFA enrollment.
      */

@@ -21,6 +21,9 @@ import jakarta.ws.rs.NotAuthorizedException;
 @ApplicationScoped
 public class OperatorRightsService {
 
+    /** Creates an instance of {@code OperatorRightsService}. */
+    public OperatorRightsService() {}
+
     /**
      * Security identity of the current request. The principal name is the signed-in operator's username.
      */

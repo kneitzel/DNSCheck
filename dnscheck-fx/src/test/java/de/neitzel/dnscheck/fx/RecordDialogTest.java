@@ -12,6 +12,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Exercises record dialog defaults, edit modes and validation on the FX thread. */
 class RecordDialogTest {
+
+    /** Creates the RecordDialogTest fixture. */
+    RecordDialogTest() {}
+
     /**
      * Initializes JavaFX before loading record dialogs.
      *

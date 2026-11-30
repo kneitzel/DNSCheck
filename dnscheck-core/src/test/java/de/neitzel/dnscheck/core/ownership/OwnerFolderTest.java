@@ -12,6 +12,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class OwnerFolderTest {
 
+    /** Creates the OwnerFolderTest fixture. */
+    OwnerFolderTest() {}
+
     /**
      * An operator owner folder parses as a user owner with the name before the suffix.
      */

@@ -20,6 +20,9 @@ import jakarta.persistence.Table;
 @Table(name = "zone_grants")
 public class ZoneGrant extends PanacheEntity {
 
+    /** Creates an instance of {@code ZoneGrant}. */
+    public ZoneGrant() {}
+
     /**
      * Operator that receives the supplemental zone grant, or null when the grant targets a group.
      * The association is optional and loaded lazily.

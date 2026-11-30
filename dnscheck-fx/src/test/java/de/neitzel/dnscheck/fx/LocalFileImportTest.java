@@ -11,6 +11,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Exercises creation and import of local definitions and TSIG keys. */
 class LocalFileImportTest {
+
+    /** Creates the LocalFileImportTest fixture. */
+    LocalFileImportTest() {}
+
     /** Valid BIND key text used by the local import fixtures. */
     private static final String KEY = """
             key "shared" { algorithm hmac-sha256; secret "dGVzdA=="; };

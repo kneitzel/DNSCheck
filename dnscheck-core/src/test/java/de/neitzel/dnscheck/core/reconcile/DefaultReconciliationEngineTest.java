@@ -27,6 +27,9 @@ import static org.mockito.Mockito.when;
  */
 class DefaultReconciliationEngineTest {
 
+    /** Creates the DefaultReconciliationEngineTest fixture. */
+    DefaultReconciliationEngineTest() {}
+
     /**
      * A dry-run reconciliation reports drift for a missing managed record and does not send nsupdate.
      *

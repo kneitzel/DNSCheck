@@ -15,6 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class ZoneDefinitionStoreTest {
 
+    /** Creates the ZoneDefinitionStoreTest fixture. */
+    ZoneDefinitionStoreTest() {}
+
     /**
      * Reading a zone definition normalizes the apex managed record and the deletion marker name to FQDN.
      *

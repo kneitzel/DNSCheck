@@ -32,6 +32,9 @@ import static org.hamcrest.CoreMatchers.is;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ZoneCreateApiTest {
 
+    /** Creates the ZoneCreateApiTest fixture. */
+    ZoneCreateApiTest() {}
+
     /**
      * Owner folder of the operator who holds the zone-create global right.
      */

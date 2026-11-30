@@ -226,6 +226,10 @@ public final class ZoneDefinitionStore {
      * Unknown properties are rejected by the local store and ignored by the default service store.
      */
     static final class ZoneDefinitionJson {
+
+        /** Creates an instance of {@code ZoneDefinitionJson}. */
+        ZoneDefinitionJson() {}
+
         /**
          * DNS zone name. It must match the file name without the selected suffix.
          */
@@ -252,6 +256,10 @@ public final class ZoneDefinitionStore {
      * Unknown-property handling follows the selected store.
      */
     static final class RecordJson {
+
+        /** Creates an instance of {@code RecordJson}. */
+        RecordJson() {}
+
         /**
          * Owner name as written in the file, either relative to the zone or an FQDN.
          * It is normalized to FQDN before comparison.

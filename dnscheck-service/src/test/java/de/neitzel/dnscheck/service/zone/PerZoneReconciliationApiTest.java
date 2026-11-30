@@ -28,6 +28,9 @@ import static org.hamcrest.Matchers.hasSize;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class PerZoneReconciliationApiTest {
 
+    /** Creates the PerZoneReconciliationApiTest fixture. */
+    PerZoneReconciliationApiTest() {}
+
     /**
      * Owner folder of the operator who may reconcile the zone.
      */

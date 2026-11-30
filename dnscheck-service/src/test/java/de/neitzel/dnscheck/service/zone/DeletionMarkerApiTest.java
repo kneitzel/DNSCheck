@@ -35,6 +35,9 @@ import static org.mockito.Mockito.when;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class DeletionMarkerApiTest {
 
+    /** Creates the DeletionMarkerApiTest fixture. */
+    DeletionMarkerApiTest() {}
+
     /**
      * Owner folder of the operator who may edit deletion markers.
      */

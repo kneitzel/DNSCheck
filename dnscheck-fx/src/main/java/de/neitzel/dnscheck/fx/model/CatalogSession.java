@@ -9,6 +9,10 @@ import java.util.List;
 @Getter
 @Setter
 public class CatalogSession {
+
+    /** Creates an instance of {@code CatalogSession}. */
+    public CatalogSession() {}
+
     /** Local folder selected for catalog operations. */
     private String directory = "";
     /** Zone entries from the last completed directory scan. */

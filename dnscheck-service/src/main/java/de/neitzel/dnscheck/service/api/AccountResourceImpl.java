@@ -24,6 +24,9 @@ import org.jboss.resteasy.reactive.RestResponse;
 @ApplicationScoped
 public class AccountResourceImpl implements AccountResource {
 
+    /** Creates an instance of {@code AccountResourceImpl}. */
+    public AccountResourceImpl() {}
+
     /**
      * Resolves the authenticated operator before personal key operations.
      */

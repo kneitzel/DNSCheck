@@ -24,6 +24,9 @@ import static org.hamcrest.CoreMatchers.nullValue;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class AuthApiTest {
 
+    /** Creates the AuthApiTest fixture. */
+    AuthApiTest() {}
+
     /**
      * Session cookie captured after a successful login.
      */

@@ -14,6 +14,9 @@ import jakarta.inject.Inject;
 @ApplicationScoped
 public class ReconciliationResourceImpl implements ReconciliationResource {
 
+    /** Creates an instance of {@code ReconciliationResourceImpl}. */
+    public ReconciliationResourceImpl() {}
+
     /**
      * Starts a reconciliation run and reads the last run visible to the current operator.
      */

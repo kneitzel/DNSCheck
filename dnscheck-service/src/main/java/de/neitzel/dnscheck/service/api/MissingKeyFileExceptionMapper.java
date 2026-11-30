@@ -16,6 +16,9 @@ import java.util.Map;
 @Provider
 public class MissingKeyFileExceptionMapper implements ExceptionMapper<MissingKeyFileException> {
 
+    /** Creates an instance of {@code MissingKeyFileExceptionMapper}. */
+    public MissingKeyFileExceptionMapper() {}
+
     /**
      * Builds the conflict response for a zone definition whose key file is missing.
      *

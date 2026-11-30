@@ -45,6 +45,9 @@ import static org.mockito.Mockito.when;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ZoneRecordLifecycleApiTest {
 
+    /** Creates the ZoneRecordLifecycleApiTest fixture. */
+    ZoneRecordLifecycleApiTest() {}
+
     /**
      * Owner folder of the operator who may change records.
      */

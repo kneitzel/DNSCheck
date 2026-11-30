@@ -14,6 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class OperatorBootstrapTest {
 
+    /** Creates the OperatorBootstrapTest fixture. */
+    OperatorBootstrapTest() {}
+
     /**
      * A configured username and password are used, and the password is not marked as generated.
      */

@@ -29,6 +29,9 @@ import java.util.concurrent.atomic.AtomicReference;
 @ApplicationScoped
 public class ReconciliationService {
 
+    /** Creates an instance of {@code ReconciliationService}. */
+    public ReconciliationService() {}
+
     /**
      * Latest reconciliation run status, including every zone outcome, before it is filtered for an operator.
      */

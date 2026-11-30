@@ -34,6 +34,9 @@ import static org.mockito.Mockito.when;
 @QuarkusTest
 class ManagementApiTest {
 
+    /** Creates the ManagementApiTest fixture. */
+    ManagementApiTest() {}
+
     /**
      * Mock live zone loader used by zone right checks.
      */

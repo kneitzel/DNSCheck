@@ -40,6 +40,9 @@ import static org.mockito.Mockito.when;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class AdminApiTest {
 
+    /** Creates the AdminApiTest fixture. */
+    AdminApiTest() {}
+
     /**
      * Owner folder of the group that owns the sample zone.
      */

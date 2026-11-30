@@ -18,6 +18,9 @@ import java.util.Set;
 @ApplicationScoped
 public class SessionAuthMechanism implements HttpAuthenticationMechanism {
 
+    /** Creates an instance of {@code SessionAuthMechanism}. */
+    public SessionAuthMechanism() {}
+
     /**
      * Resolves the session cookie to the signed-in operator.
      */

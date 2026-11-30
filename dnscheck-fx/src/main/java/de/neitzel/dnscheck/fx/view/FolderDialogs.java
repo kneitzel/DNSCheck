@@ -13,15 +13,27 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Window;
-import lombok.RequiredArgsConstructor;
 
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 
 /** Modal forms for adding files to the current working folder. */
-@RequiredArgsConstructor
 final class FolderDialogs {
+
+    /**
+     * Prepares the folder dialogs for the current window.
+     *
+     * @param resources localized resources for the dialogs
+     * @param owner parent window for modal actions
+     * @param imports validator for local imports
+     */
+    public FolderDialogs(Messages resources, Window owner, LocalFileImport imports) {
+        this.resources = resources;
+        this.owner = owner;
+        this.imports = imports;
+    }
+
     /** Localized resources used for folder dialogs. */
     private final Messages resources;
     /** Parent window for modal folder actions. */

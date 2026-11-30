@@ -14,6 +14,9 @@ import java.nio.file.Path;
 @ApplicationScoped
 public class ZoneCatalogSupport {
 
+    /** Creates an instance of {@code ZoneCatalogSupport}. */
+    public ZoneCatalogSupport() {}
+
     /**
      * Service configuration for the zone catalog location and keys directory.
      */

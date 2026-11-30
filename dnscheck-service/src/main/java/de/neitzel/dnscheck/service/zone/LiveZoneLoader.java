@@ -18,6 +18,9 @@ import java.nio.file.Path;
 @ApplicationScoped
 public class LiveZoneLoader {
 
+    /** Creates an instance of {@code LiveZoneLoader}. */
+    public LiveZoneLoader() {}
+
     /**
      * Client that retrieves the live zone from the authoritative nameserver.
      */

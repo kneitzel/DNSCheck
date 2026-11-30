@@ -11,6 +11,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Tests persistence, ordering, platform paths and failure handling for folder history. */
 class RecentDirectoriesTest {
+
+    /** Creates the RecentDirectoriesTest fixture. */
+    RecentDirectoriesTest() {}
+
     /** Temporary parent for history files and recent directories. */
     @TempDir Path temp;
     /** Each platform resolves its native location and ignores relative environment overrides. */

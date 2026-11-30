@@ -31,6 +31,9 @@ import static org.hamcrest.Matchers.hasKey;
 @QuarkusTest
 class ZoneKeyPickerApiTest {
 
+    /** Creates the ZoneKeyPickerApiTest fixture. */
+    ZoneKeyPickerApiTest() {}
+
     /**
      * BIND native key file body used as a valid TSIG key.
      */

@@ -21,6 +21,9 @@ import java.util.Optional;
 @ApplicationScoped
 public class ZoneViewService {
 
+    /** Creates an instance of {@code ZoneViewService}. */
+    public ZoneViewService() {}
+
     /**
      * Opens the zone catalog and resolves the keys directory used to load the live zone.
      */

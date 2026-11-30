@@ -30,6 +30,9 @@ import org.jboss.resteasy.reactive.RestResponse;
 @ApplicationScoped
 public class ZonesResourceImpl implements ZonesResource {
 
+    /** Creates an instance of {@code ZonesResourceImpl}. */
+    public ZonesResourceImpl() {}
+
     /**
      * Lists, creates, updates, transfers, and deletes zone catalog entries.
      */

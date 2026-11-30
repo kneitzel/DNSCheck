@@ -19,6 +19,9 @@ import java.util.Set;
  */
 public final class ZoneViewMerger {
 
+    /** Creates an instance of {@code ZoneViewMerger}. */
+    public ZoneViewMerger() {}
+
     /**
      * Merges the zone definition with the live zone.
      * Managed records are classified first and claim an exact live match so it is not also shown as ad-hoc.

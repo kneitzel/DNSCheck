@@ -19,6 +19,9 @@ import java.util.Objects;
  */
 public final class DriftDetector {
 
+    /** Creates an instance of {@code DriftDetector}. */
+    public DriftDetector() {}
+
     /**
      * Plans additions for missing managed records, TTL corrections where the TTL policy enforces a value,
      * and deletions for live records that match a deletion marker.

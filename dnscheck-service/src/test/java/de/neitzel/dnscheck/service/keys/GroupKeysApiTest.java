@@ -24,6 +24,9 @@ import static org.hamcrest.CoreMatchers.is;
 @QuarkusTest
 class GroupKeysApiTest {
 
+    /** Creates the GroupKeysApiTest fixture. */
+    GroupKeysApiTest() {}
+
     /**
      * BIND native key file body used as a valid group TSIG key.
      */

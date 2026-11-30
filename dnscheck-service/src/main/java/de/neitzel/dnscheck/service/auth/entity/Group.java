@@ -20,6 +20,9 @@ import java.util.Set;
 @Table(name = "operator_groups")
 public class Group extends PanacheEntity {
 
+    /** Creates an instance of {@code Group}. */
+    public Group() {}
+
     /**
      * Unique group name. The column is not null. The name is the identifier of this group's owner folder.
      */

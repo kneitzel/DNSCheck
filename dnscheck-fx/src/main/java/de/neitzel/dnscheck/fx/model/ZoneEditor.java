@@ -13,6 +13,10 @@ import java.util.List;
 @Getter
 @Setter
 public class ZoneEditor {
+
+    /** Creates an instance of {@code ZoneEditor}. */
+    public ZoneEditor() {}
+
     /** Zone name in the current editor draft. */
     private String zone = "";
     /** Authoritative server selected for this zone. */

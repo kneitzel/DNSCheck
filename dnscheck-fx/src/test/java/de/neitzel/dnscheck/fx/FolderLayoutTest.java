@@ -16,6 +16,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Exercises serialization of per-directory editor docking state. */
 class FolderLayoutTest {
+
+    /** Creates the FolderLayoutTest fixture. */
+    FolderLayoutTest() {}
+
     /** Temporary folder in which the layout is written. */
     @TempDir Path folder;
 

@@ -16,6 +16,10 @@ import static org.mockito.Mockito.*;
 
 /** Exercises the flat folder format, key resolution and reconciliation errors. */
 class LocalZoneDirectoryTest {
+
+    /** Creates the LocalZoneDirectoryTest fixture. */
+    LocalZoneDirectoryTest() {}
+
     /** Isolated folder representing an operator's local zone directory. */
     @TempDir Path temp;
 

@@ -18,6 +18,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ZoneViewMergerTest {
 
+    /** Creates the ZoneViewMergerTest fixture. */
+    ZoneViewMergerTest() {}
+
     /**
      * Merger shared by the zone view scenarios.
      */

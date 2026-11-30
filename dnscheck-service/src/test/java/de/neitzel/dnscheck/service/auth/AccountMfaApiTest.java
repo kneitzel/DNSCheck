@@ -28,6 +28,9 @@ import static org.hamcrest.CoreMatchers.notNullValue;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class AccountMfaApiTest {
 
+    /** Creates the AccountMfaApiTest fixture. */
+    AccountMfaApiTest() {}
+
     /**
      * Generator used to produce time-based codes for MFA enrollment and login.
      */

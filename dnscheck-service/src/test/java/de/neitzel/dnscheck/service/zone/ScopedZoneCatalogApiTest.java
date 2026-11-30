@@ -28,6 +28,9 @@ import static org.hamcrest.Matchers.hasSize;
 @QuarkusTest
 class ScopedZoneCatalogApiTest {
 
+    /** Creates the ScopedZoneCatalogApiTest fixture. */
+    ScopedZoneCatalogApiTest() {}
+
     /**
      * Owner folder of the operator who creates a personal zone.
      */

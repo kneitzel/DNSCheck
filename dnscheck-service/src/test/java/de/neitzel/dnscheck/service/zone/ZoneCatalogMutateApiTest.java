@@ -31,6 +31,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ZoneCatalogMutateApiTest {
 
+    /** Creates the ZoneCatalogMutateApiTest fixture. */
+    ZoneCatalogMutateApiTest() {}
+
     /**
      * Owner folder of the operator who holds the zone-create global right.
      */

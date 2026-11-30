@@ -13,6 +13,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class BindKeyFileParserTest {
 
+    /** Creates the BindKeyFileParserTest fixture. */
+    BindKeyFileParserTest() {}
+
     /**
      * A BIND native key file yields the TSIG key name, algorithm, and secret.
      *

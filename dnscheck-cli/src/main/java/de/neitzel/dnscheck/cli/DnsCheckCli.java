@@ -14,6 +14,9 @@ import picocli.CommandLine;
         subcommands = {ReconcileCommand.class})
 public final class DnsCheckCli implements Runnable {
 
+  /** Creates an instance of {@code DnsCheckCli}. */
+  public DnsCheckCli() {}
+
   /**
    * Picocli model for this command, used to print usage.
    */

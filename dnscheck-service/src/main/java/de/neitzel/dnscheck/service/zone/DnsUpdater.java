@@ -19,6 +19,9 @@ import java.util.List;
 @ApplicationScoped
 public class DnsUpdater {
 
+    /** Creates an instance of {@code DnsUpdater}. */
+    public DnsUpdater() {}
+
     /**
      * Client that applies planned changes to the live zone in one nsupdate session.
      */

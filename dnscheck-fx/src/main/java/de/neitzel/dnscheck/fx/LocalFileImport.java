@@ -5,8 +5,6 @@ import de.neitzel.dnscheck.core.model.ZoneDefinition;
 import de.neitzel.dnscheck.core.ownership.SafeNames;
 import de.neitzel.dnscheck.core.zone.LocalZoneDirectory;
 import de.neitzel.dnscheck.core.zone.ZoneDefinitionStore;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import org.xbill.DNS.Name;
 
 import java.io.IOException;
@@ -20,6 +18,10 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 /** Validates and installs files in the selected desktop directory. */
 public final class LocalFileImport {
+
+    /** Creates an instance of {@code LocalFileImport}. */
+    public LocalFileImport() {}
+
     /** Parses BIND key content before allowing an import. */
     private final BindKeyFileParser keys = new BindKeyFileParser();
     /** Checks imported JSON against the local zone definition format. */
@@ -34,8 +36,21 @@ public final class LocalFileImport {
     }
 
     /** File material stays local and is never presented as diagnostic text. */
-    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     public static final class Pending {
+
+        /**
+         * Holds validated file material until the operator confirms the import.
+         *
+         * @param target validated destination in the selected directory
+         * @param kind type of local file to import
+         * @param content validated bytes to write
+         */
+        private Pending(Path target, Kind kind, byte[] content) {
+            this.target = target;
+            this.kind = kind;
+            this.content = content;
+        }
+
         /** Validated destination within the selected local folder. */
         private final Path target;
         /** Distinguishes a zone import from a TSIG key import. */

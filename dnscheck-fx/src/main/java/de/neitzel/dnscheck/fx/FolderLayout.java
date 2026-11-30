@@ -22,6 +22,10 @@ import java.util.Optional;
 
 /** The persisted docking layout for one working folder. */
 public final class FolderLayout {
+
+    /** Creates an instance of {@code FolderLayout}. */
+    public FolderLayout() {}
+
     /** Name of the docking-layout file inside each local zone directory. */
     static final String FILENAME = ".dnscheck-layout.json";
     /** Codec configured for the concrete variants of docking layout nodes. */

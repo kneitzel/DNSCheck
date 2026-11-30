@@ -16,6 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ScopedKeyFileStoreTest {
 
+    /** Creates the ScopedKeyFileStoreTest fixture. */
+    ScopedKeyFileStoreTest() {}
+
     /**
      * BIND native key file body used as a valid TSIG key fixture.
      */

@@ -8,6 +8,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Checks how a desktop session chooses its initial local folder. */
 class StartupDirectoryTest {
+
+    /** Creates the StartupDirectoryTest fixture. */
+    StartupDirectoryTest() {}
+
     /** Isolated directory for startup preferences and zones. */
     @TempDir Path temp;
 

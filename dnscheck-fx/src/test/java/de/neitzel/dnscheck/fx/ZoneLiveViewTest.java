@@ -24,6 +24,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Checks asynchronous live records, grid persistence and editor close decisions. */
 class ZoneLiveViewTest {
+
+    /** Creates the ZoneLiveViewTest fixture. */
+    ZoneLiveViewTest() {}
+
     /** Isolated directory for live-view preferences and zone files. */
     @TempDir Path temp;
     /** Asynchronous UI failures collected during the test. */
@@ -672,6 +676,10 @@ class ZoneLiveViewTest {
                            DataGrid<String, RecordRow> table, Label status, CountDownLatch loaded) {}
     /** Supplies an authoritative read that can be completed by the test. */
     private static class DeferredFiles extends ZoneFiles {
+
+        /** Creates the DeferredFiles fixture. */
+        private DeferredFiles() {}
+
         /** Gate controlling when the authoritative response becomes available. */
         final CompletableFuture<LiveZone> response = new CompletableFuture<>();
         /** Number of live read requests observed by the fixture. */

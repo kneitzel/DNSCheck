@@ -32,6 +32,9 @@ import static org.mockito.Mockito.when;
 @QuarkusTest
 class SupplementalZoneGrantsApiTest {
 
+    /** Creates the SupplementalZoneGrantsApiTest fixture. */
+    SupplementalZoneGrantsApiTest() {}
+
     /**
      * Mock live zone loader that returns an empty live zone.
      */

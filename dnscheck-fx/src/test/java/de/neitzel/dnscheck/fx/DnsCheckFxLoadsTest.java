@@ -34,6 +34,10 @@ import static org.junit.jupiter.api.Assertions.fail;
  * Loads the catalog and a zone definition the way the desktop application does.
  */
 class DnsCheckFxLoadsTest {
+
+    /** Creates the DnsCheckFxLoadsTest fixture. */
+    DnsCheckFxLoadsTest() {}
+
     /** Directory used to isolate desktop settings. */
     @org.junit.jupiter.api.io.TempDir
     java.nio.file.Path temp;

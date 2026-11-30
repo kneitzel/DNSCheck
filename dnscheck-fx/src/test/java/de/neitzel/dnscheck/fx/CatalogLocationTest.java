@@ -27,6 +27,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Real FXML navigation and menus, replacing only the native chooser and network boundaries. */
 class CatalogLocationTest {
+
+    /** Creates the CatalogLocationTest fixture. */
+    CatalogLocationTest() {}
+
     /** Temporary parent for independent local zone folders. */
     @TempDir Path temp;
 
@@ -607,6 +611,10 @@ class CatalogLocationTest {
 
     /** Records reconciliation calls and supports deferred completion. */
     private static class RecordingFiles extends ZoneFiles {
+
+        /** Creates the RecordingFiles fixture. */
+        private RecordingFiles() {}
+
         /** Ordered requests made through the recording file service. */
         final LinkedBlockingQueue<Invocation> calls = new LinkedBlockingQueue<>();
         /** Completion gate for an operation that must remain in flight during navigation. */

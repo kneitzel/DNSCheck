@@ -28,6 +28,9 @@ import static org.hamcrest.CoreMatchers.notNullValue;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class AdminMfaResetApiTest {
 
+    /** Creates the AdminMfaResetApiTest fixture. */
+    AdminMfaResetApiTest() {}
+
     /**
      * Username of the operator whose MFA enrollment is reset.
      */

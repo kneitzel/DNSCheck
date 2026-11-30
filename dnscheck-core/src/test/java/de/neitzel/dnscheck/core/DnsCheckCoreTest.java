@@ -9,6 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class DnsCheckCoreTest {
 
+    /** Creates the DnsCheckCoreTest fixture. */
+    DnsCheckCoreTest() {}
+
     /**
      * The core library exposes its snapshot version string.
      */

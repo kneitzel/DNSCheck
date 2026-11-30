@@ -7,6 +7,9 @@ import org.xbill.DNS.Name;
  */
 public final class ZoneNameNormalizer {
 
+    /** Creates an instance of {@code ZoneNameNormalizer}. */
+    public ZoneNameNormalizer() {}
+
     /**
      * Normalizes an owner name relative to {@code zone}.
      * {@code @} means the zone apex. A name that already ends with a dot is kept absolute.

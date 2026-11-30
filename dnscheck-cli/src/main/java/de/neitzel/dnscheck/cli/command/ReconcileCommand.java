@@ -20,6 +20,9 @@ import java.util.concurrent.Callable;
         description = "Reconcile live DNS against .domain JSON files in one directory")
 public class ReconcileCommand implements Callable<Integer> {
 
+    /** Creates an instance of {@code ReconcileCommand}. */
+    public ReconcileCommand() {}
+
     /**
      * Bare DNS zone name to reconcile within the selected local directory.
      * When this is omitted, the reconciliation run covers every entry in the zone catalog.

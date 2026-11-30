@@ -23,6 +23,9 @@ import static org.hamcrest.Matchers.notNullValue;
 @QuarkusTest
 class MissingKeysEmptySummaryApiTest {
 
+    /** Creates the MissingKeysEmptySummaryApiTest fixture. */
+    MissingKeysEmptySummaryApiTest() {}
+
     /**
      * Clears and recreates the test key directory and the zone catalog.
      *

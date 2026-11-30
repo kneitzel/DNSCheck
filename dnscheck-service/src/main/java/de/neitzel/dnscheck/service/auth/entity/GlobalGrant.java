@@ -19,6 +19,9 @@ import jakarta.persistence.Table;
 @Table(name = "global_grants")
 public class GlobalGrant extends PanacheEntity {
 
+    /** Creates an instance of {@code GlobalGrant}. */
+    public GlobalGrant() {}
+
     /**
      * Operator that receives the global right, or null when the grant targets a group.
      * The association is optional and loaded lazily.

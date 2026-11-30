@@ -15,6 +15,10 @@ import javax.imageio.ImageIO;
 
 /** Collects snapshots and contrast measurements for the themed desktop controls. */
 final class ThemeEvidence {
+
+    /** Creates the ThemeEvidence fixture. */
+    ThemeEvidence() {}
+
     /** Measured contrast ratios for the sampled foreground and background pairs. */
     static final List<String> ratios = new ArrayList<>();
 

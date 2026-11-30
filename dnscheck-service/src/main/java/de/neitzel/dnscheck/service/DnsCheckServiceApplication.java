@@ -9,6 +9,9 @@ import io.quarkus.runtime.annotations.QuarkusMain;
 @QuarkusMain
 public class DnsCheckServiceApplication {
 
+    /** Creates an instance of {@code DnsCheckServiceApplication}. */
+    public DnsCheckServiceApplication() {}
+
     /**
      * Launches the Quarkus runtime.
      *

@@ -32,6 +32,9 @@ import static org.hamcrest.Matchers.empty;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ZoneCatalogApiTest {
 
+    /** Creates the ZoneCatalogApiTest fixture. */
+    ZoneCatalogApiTest() {}
+
     /**
      * Owner folder used for the admin's zone definitions.
      */

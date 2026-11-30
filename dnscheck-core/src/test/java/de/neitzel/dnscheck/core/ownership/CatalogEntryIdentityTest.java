@@ -10,6 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class CatalogEntryIdentityTest {
 
+    /** Creates the CatalogEntryIdentityTest fixture. */
+    CatalogEntryIdentityTest() {}
+
     /**
      * An owner folder and zone name form a catalog entry whose relative path is the zone definition file.
      */

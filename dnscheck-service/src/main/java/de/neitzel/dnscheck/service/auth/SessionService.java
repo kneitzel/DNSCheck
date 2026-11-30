@@ -15,6 +15,9 @@ import java.util.concurrent.ConcurrentHashMap;
 @ApplicationScoped
 public class SessionService {
 
+    /** Creates an instance of {@code SessionService}. */
+    public SessionService() {}
+
     /**
      * Name of the cookie that carries the session identifier. The name is {@code DNSCHECK_SESSION}.
      */

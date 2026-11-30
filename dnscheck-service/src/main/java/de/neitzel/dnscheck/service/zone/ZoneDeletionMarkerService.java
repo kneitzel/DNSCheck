@@ -23,6 +23,9 @@ import java.io.UncheckedIOException;
 @ApplicationScoped
 public class ZoneDeletionMarkerService {
 
+    /** Creates an instance of {@code ZoneDeletionMarkerService}. */
+    public ZoneDeletionMarkerService() {}
+
     /**
      * Opens the zone catalog and resolves the keys directory used to load the live zone.
      */

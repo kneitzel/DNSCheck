@@ -18,6 +18,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ZoneKeyReferenceScannerTest {
 
+    /** Creates the ZoneKeyReferenceScannerTest fixture. */
+    ZoneKeyReferenceScannerTest() {}
+
     /**
      * Temporary root that holds the zone catalog and the key files.
      */

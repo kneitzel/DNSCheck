@@ -115,6 +115,20 @@
         </resources>
         <plugins>
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>${maven.javadoc.plugin}</version>
+                <configuration>
+                    <!-- The OpenAPI contract documents the generated REST types. -->
+                    <sourceFileExcludes>
+                        <sourceFileExclude>de/neitzel/dnscheck/service/api/generated/**/*.java</sourceFileExclude>
+                    </sourceFileExcludes>
+                    <additionalOptions>
+                        <additionalOption>-Xdoclint/package:-de.neitzel.dnscheck.service.api.generated.*</additionalOption>
+                    </additionalOptions>
+                </configuration>
+            </plugin>
+            <plugin>
                 <groupId>${quarkus.platform.group-id}</groupId>
                 <artifactId>quarkus-maven-plugin</artifactId>
                 <version>${quarkus.platform.version}</version>

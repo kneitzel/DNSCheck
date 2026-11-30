@@ -20,6 +20,9 @@ import java.util.Set;
 @Table(name = "operators")
 public class Operator extends PanacheEntity {
 
+    /** Creates an instance of {@code Operator}. */
+    public Operator() {}
+
     /**
      * Unique operator username. The column is not null. The username identifies this operator's owner folder.
      */

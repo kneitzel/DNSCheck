@@ -10,6 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class GlobMatcherTest {
 
+    /** Creates the GlobMatcherTest fixture. */
+    GlobMatcherTest() {}
+
     /**
      * A glob rdata pattern matches rdata that contains the wildcard text and rejects rdata that does not.
      */

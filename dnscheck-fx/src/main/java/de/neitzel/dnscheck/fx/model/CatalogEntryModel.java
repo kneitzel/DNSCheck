@@ -8,6 +8,10 @@ import lombok.Setter;
 @Getter
 @Setter
 public class CatalogEntryModel {
+
+    /** Creates an instance of {@code CatalogEntryModel}. */
+    public CatalogEntryModel() {}
+
     /** Zone identifier displayed in the catalog. */
     private String zone = "";
     /** Configured server providing authoritative DNS data. */

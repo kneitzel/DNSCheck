@@ -36,6 +36,9 @@ import static org.mockito.Mockito.when;
 @QuarkusTest
 class AdHocRecordModifyApiTest {
 
+    /** Creates the AdHocRecordModifyApiTest fixture. */
+    AdHocRecordModifyApiTest() {}
+
     /**
      * Owner folder that holds the zone under test.
      */

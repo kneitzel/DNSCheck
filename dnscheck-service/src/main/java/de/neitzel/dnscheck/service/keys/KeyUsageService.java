@@ -28,6 +28,9 @@ import java.util.List;
 @ApplicationScoped
 public class KeyUsageService {
 
+    /** Creates an instance of {@code KeyUsageService}. */
+    public KeyUsageService() {}
+
     /**
      * Opens the zone catalog and resolves the keys directory used to locate key files.
      */

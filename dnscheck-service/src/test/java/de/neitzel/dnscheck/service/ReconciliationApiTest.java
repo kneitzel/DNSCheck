@@ -35,6 +35,9 @@ import static org.hamcrest.Matchers.hasSize;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ReconciliationApiTest {
 
+    /** Creates the ReconciliationApiTest fixture. */
+    ReconciliationApiTest() {}
+
     /**
      * Session cookie for the admin operator.
      */

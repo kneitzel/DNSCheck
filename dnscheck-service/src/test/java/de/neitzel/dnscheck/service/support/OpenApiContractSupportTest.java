@@ -15,6 +15,9 @@ import static org.mockito.Mockito.when;
  */
 class OpenApiContractSupportTest {
 
+    /** Creates the OpenApiContractSupportTest fixture. */
+    OpenApiContractSupportTest() {}
+
     /**
      * A login response with the documented success status and body conforms to the contract.
      */

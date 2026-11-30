@@ -20,6 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ZoneFilesTest {
 
+    /** Creates the ZoneFilesTest fixture. */
+    ZoneFilesTest() {}
+
     /**
      * A temporary directory for zone files.
      */

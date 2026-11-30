@@ -26,6 +26,9 @@ import java.util.List;
 @ApplicationScoped
 public class ZoneRecordService {
 
+    /** Creates an instance of {@code ZoneRecordService}. */
+    public ZoneRecordService() {}
+
     /**
      * Opens the zone catalog and resolves the keys directory for the live zone and nsupdate.
      */

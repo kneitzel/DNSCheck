@@ -22,6 +22,9 @@ import static org.hamcrest.CoreMatchers.notNullValue;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class AuthHsqlIT {
 
+    /** Creates the AuthHsqlIT fixture. */
+    AuthHsqlIT() {}
+
     /**
      * Session cookie captured from login on the HSQL database.
      */

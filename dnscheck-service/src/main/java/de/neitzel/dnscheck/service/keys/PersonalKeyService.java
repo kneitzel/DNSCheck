@@ -24,6 +24,9 @@ import java.util.List;
 @ApplicationScoped
 public class PersonalKeyService {
 
+    /** Creates an instance of {@code PersonalKeyService}. */
+    public PersonalKeyService() {}
+
     /**
      * Service configuration that supplies the keys directory containing owner folders and key files.
      */

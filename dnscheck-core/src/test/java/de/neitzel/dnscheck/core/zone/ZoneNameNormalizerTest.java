@@ -9,6 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class ZoneNameNormalizerTest {
 
+    /** Creates the ZoneNameNormalizerTest fixture. */
+    ZoneNameNormalizerTest() {}
+
     /**
      * Normalizer shared by the name scenarios.
      */

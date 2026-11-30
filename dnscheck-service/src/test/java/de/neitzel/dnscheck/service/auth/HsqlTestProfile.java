@@ -9,6 +9,9 @@ import java.util.Map;
  */
 public class HsqlTestProfile implements QuarkusTestProfile {
 
+    /** Creates the HsqlTestProfile fixture. */
+    public HsqlTestProfile() {}
+
     /**
      * Returns the HSQL datasource, disabled schedule, and bootstrap operator credentials.
      *

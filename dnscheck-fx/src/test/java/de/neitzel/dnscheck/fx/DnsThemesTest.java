@@ -18,6 +18,10 @@ import java.util.concurrent.*;
 
 /** Tests theme installation, preference persistence and propagation to owned windows. */
 class DnsThemesTest {
+
+    /** Creates the DnsThemesTest fixture. */
+    DnsThemesTest() {}
+
     /** Temporary preferences directory shared by fixture windows. */
     @TempDir Path temp;
     /** Uncaught exceptions observed on the JavaFX thread. */

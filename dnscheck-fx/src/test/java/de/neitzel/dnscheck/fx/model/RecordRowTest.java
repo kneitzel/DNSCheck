@@ -8,6 +8,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Checks pairing, classification and status of merged stored and live records. */
 class RecordRowTest {
+
+    /** Creates the RecordRowTest fixture. */
+    RecordRowTest() {}
+
     /** Example locally enforced record. */
     private static final RecordSpec STORED = new RecordSpec("www.example.com.", "A", "192.0.2.1", null, false, new TtlPolicy.Explicit(300));
     /** Example local removal marker. */

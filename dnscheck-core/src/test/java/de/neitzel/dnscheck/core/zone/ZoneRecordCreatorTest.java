@@ -19,6 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ZoneRecordCreatorTest {
 
+    /** Creates the ZoneRecordCreatorTest fixture. */
+    ZoneRecordCreatorTest() {}
+
     /**
      * A relative record name becomes an FQDN on the built managed record.
      */

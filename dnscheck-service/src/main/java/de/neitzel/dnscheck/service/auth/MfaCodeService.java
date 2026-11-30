@@ -20,6 +20,9 @@ import java.util.Locale;
 @ApplicationScoped
 public final class MfaCodeService {
 
+    /** Creates an instance of {@code MfaCodeService}. */
+    public MfaCodeService() {}
+
     /**
      * Source of random bytes for MFA secret material and recovery codes.
      */
