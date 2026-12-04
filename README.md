@@ -11,9 +11,9 @@ This codebase was produced entirely with AI assistance (Cursor). Human input was
 
 ## License
 
-This project is released under the [Unlicense](LICENSE) (public domain). You may use, modify, and distribute it for any purpose without restriction.
+This project is licensed under the [MIT License](LICENSE). Earlier versions were published under the Unlicense.
 
-In addition to the Unlicense terms:
+Project notices:
 
 - The software is provided **as is**, with **no warranty** of any kind.
 - The authors accept **no liability** for damages arising from use of this software.
