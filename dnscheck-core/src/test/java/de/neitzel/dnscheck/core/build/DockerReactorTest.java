@@ -52,7 +52,8 @@ class DockerReactorTest {
         Path output = build.resolve("maven.log");
         var maven = new ArrayList<>(OS.WINDOWS.isCurrentOs()
                 ? List.of("cmd.exe", "/d", "/c", "mvn.cmd") : List.of("mvn"));
-        maven.addAll(List.of("-o", "-B", "-ntp", "-pl", "dnscheck-service,dnscheck-cli", "-am", "validate"));
+        maven.addAll(List.of("-o", "-B", "-ntp", "-f", build.resolve("pom.xml").toString(),
+                "-pl", ":dnscheck-service,:dnscheck-cli", "-am", "validate"));
         Process process = new ProcessBuilder(maven)
                 .directory(build.toFile()).redirectErrorStream(true).redirectOutput(output.toFile()).start();
         try {
