@@ -6,7 +6,7 @@ Views bind to ordinary Java models through the NeitzelLib `fx` module. That modu
 
 ## Build the desktop app
 
-Use a full JDK 25 and Maven. Maven resolves NeitzelLib 1.0.8 from the Gitea Maven package registry.
+Use a full JDK 25 and Maven. Maven resolves NeitzelLib 1.0.11 from the Gitea Maven package registry.
 
 From the DNSCheck repository root:
 
