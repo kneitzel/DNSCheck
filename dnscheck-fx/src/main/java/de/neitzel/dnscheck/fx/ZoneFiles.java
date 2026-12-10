@@ -1,5 +1,8 @@
 package de.neitzel.dnscheck.fx;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 import de.neitzel.dnscheck.core.dns.LiveZoneClient;
 import de.neitzel.dnscheck.core.dns.NsupdateClient;
 import de.neitzel.dnscheck.core.model.*;
@@ -23,6 +26,7 @@ import java.util.Objects;
 
 /** Desktop file access and explicit, record-scoped live DNS operations. */
 @Singleton
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class ZoneFiles {
     /** Reads authoritative records for the desktop editor. */
     private final LiveZoneClient liveClient;
@@ -33,17 +37,6 @@ public class ZoneFiles {
 
     /** Connects the desktop file operations to their production DNS services. */
     public ZoneFiles() { this(new LiveZoneClient(), new NsupdateClient()); }
-    /**
-     * Connects desktop file operations to supplied DNS read and update services.
-     *
-     * @param liveClient client used to read authoritative zone data
-     * @param updater client applying planned DNS changes
-     */
-    ZoneFiles(LiveZoneClient liveClient, NsupdateClient updater) {
-        this.liveClient = liveClient;
-        this.updater = updater;
-    }
-
     /**
      * Scans a folder and converts its valid and invalid definitions into catalog rows.
      *
