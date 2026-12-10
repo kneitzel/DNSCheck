@@ -1,5 +1,8 @@
 package de.neitzel.dnscheck.core.zone;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 import de.neitzel.dnscheck.core.model.ZoneDefinition;
 import de.neitzel.dnscheck.core.ownership.CatalogEntryIdentity;
 import de.neitzel.dnscheck.core.ownership.ScopedStoragePaths;
@@ -12,6 +15,7 @@ import java.nio.file.Path;
  * Updates, deletes, and transfers zone definition files inside the zone catalog.
  * An update of the nameserver or key file leaves managed records unchanged.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class ZoneDefinitionMutator {
 
     /**
@@ -24,15 +28,6 @@ public final class ZoneDefinitionMutator {
      */
     public ZoneDefinitionMutator() {
         this(new ZoneDefinitionStore());
-    }
-
-    /**
-     * Creates a mutator that reads and writes through {@code store}.
-     *
-     * @param store the store for the zone definition file.
-     */
-    ZoneDefinitionMutator(ZoneDefinitionStore store) {
-        this.store = store;
     }
 
     /**

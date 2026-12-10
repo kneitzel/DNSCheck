@@ -1,5 +1,8 @@
 package de.neitzel.dnscheck.core.zone;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 import de.neitzel.dnscheck.core.model.ZoneDefinition;
 import de.neitzel.dnscheck.core.ownership.CatalogEntryIdentity;
 import de.neitzel.dnscheck.core.ownership.ScopedStoragePaths;
@@ -12,6 +15,7 @@ import java.util.List;
 /**
  * Creates a new zone definition file with no managed records.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class ZoneDefinitionCreator {
 
     /**
@@ -24,15 +28,6 @@ public final class ZoneDefinitionCreator {
      */
     public ZoneDefinitionCreator() {
         this(new ZoneDefinitionStore());
-    }
-
-    /**
-     * Creates a creator that writes through {@code store}.
-     *
-     * @param store the store that writes the zone definition file.
-     */
-    ZoneDefinitionCreator(ZoneDefinitionStore store) {
-        this.store = store;
     }
 
     /**

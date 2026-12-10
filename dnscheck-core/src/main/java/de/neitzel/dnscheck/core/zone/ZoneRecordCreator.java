@@ -1,5 +1,8 @@
 package de.neitzel.dnscheck.core.zone;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 import de.neitzel.dnscheck.core.model.ChangeAction;
 import de.neitzel.dnscheck.core.model.PlannedChange;
 import de.neitzel.dnscheck.core.model.RecordSpec;
@@ -11,6 +14,7 @@ import java.io.IOException;
 /**
  * Builds a managed record and can append it to a zone definition.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class ZoneRecordCreator {
 
     /**
@@ -28,17 +32,6 @@ public final class ZoneRecordCreator {
      */
     public ZoneRecordCreator() {
         this(new ZoneNameNormalizer(), new ZoneDefinitionStore());
-    }
-
-    /**
-     * Creates a creator that uses the supplied normalizer and store.
-     *
-     * @param nameNormalizer the normalizer for owner names.
-     * @param store the store that writes an enforced record into the zone definition.
-     */
-    ZoneRecordCreator(ZoneNameNormalizer nameNormalizer, ZoneDefinitionStore store) {
-        this.nameNormalizer = nameNormalizer;
-        this.store = store;
     }
 
     /**
