@@ -23,7 +23,7 @@
 
         <!-- Dependency versions -->
         <javafx.version>27.0.1.1</javafx.version>
-        <neitzellib.version>1.0.8</neitzellib.version>
+        <neitzellib.version>1.0.11</neitzellib.version>
 
         <!-- Plugin versions -->
         <javafx.maven.plugin>0.0.8</javafx.maven.plugin>
