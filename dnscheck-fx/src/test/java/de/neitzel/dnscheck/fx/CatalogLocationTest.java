@@ -64,6 +64,30 @@ class CatalogLocationTest {
     }
 
     /**
+     * Opens the localized information dialog from the main menu.
+     * @throws Exception if the JavaFX fixture fails
+     */
+    @Test
+    void helpShowsDesktopVersion() throws Exception {
+        Fixture f = fixture();
+        onFx(() -> {
+            var bar = (MenuBar) f.view().getRoot().lookup("#fileMenuBar");
+            assertEquals(System.getProperty("os.name").startsWith("Mac"), bar.isUseSystemMenuBar());
+            var help = bar.getMenus().getLast();
+            assertEquals("Help", help.getText());
+            f.context().getComponent(de.neitzel.fx.i18n.Localizer.class).setLocale(java.util.Locale.GERMAN);
+            assertEquals("Hilfe", help.getText());
+            help.getItems().getFirst().fire();
+            var dialog = javafx.stage.Window.getWindows().stream().filter(Stage.class::isInstance)
+                    .map(Stage.class::cast).filter(w -> "Über DNSCheck".equals(w.getTitle())).findFirst().orElseThrow();
+            assertSame(bar.getScene().getWindow(), dialog.getOwner());
+            assertTrue(((DialogPane) dialog.getScene().getRoot()).getHeaderText().matches("DNSCheck [0-9].*"));
+            dialog.close();
+            return null;
+        });
+    }
+
+    /**
      * Opening another zone retains the first editor and reopening it selects its existing tab.
      *
      * @throws Exception if the fixture cannot be initialized or the desktop operation fails

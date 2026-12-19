@@ -39,6 +39,7 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.ResourceBundle;
 import java.util.concurrent.CompletableFuture;
 
 /** Manages navigation between local folders and their docked zone editors. */
@@ -186,6 +187,14 @@ public class CatalogController implements HasViewModel {
                         note(text(failure));
                     }
                 }, java.util.Locale.ENGLISH, java.util.Locale.GERMAN));
+        var about = new MenuItem();
+        about.textProperty().bind(resources.observable("catalog.about"));
+        about.setOnAction(event -> showAbout());
+        var help = new Menu();
+        help.textProperty().bind(resources.observable("catalog.help"));
+        help.getItems().add(about);
+        fileMenuBar.getMenus().add(help);
+        fileMenuBar.setUseSystemMenuBar(System.getProperty("os.name").startsWith("Mac"));
         var file = fileMenuBar.getMenus().getFirst();
         file.textProperty().bind(resources.observable("catalog.file"));
         file.getItems().get(0).textProperty().bind(resources.observable("catalog.open"));
@@ -217,6 +226,18 @@ public class CatalogController implements HasViewModel {
         if (!initial.isBlank() && openDirectory(Path.of(initial))) return;
         Attributes.set(viewModel, "directory", "");
         Platform.runLater(this::browse);
+    }
+
+    /** Shows build and runtime details without consulting the open zone catalog. */
+    private void showAbout() {
+        var dialog = new Alert(Alert.AlertType.INFORMATION);
+        dialog.initOwner(stage);
+        dialog.setTitle(resources.text("catalog.about"));
+        dialog.setHeaderText("DNSCheck " + ResourceBundle.getBundle("de.neitzel.dnscheck.fx.Build").getString("version"));
+        dialog.setContentText(resources.text("catalog.about.description")
+                + "\n\n© 2026 Konrad Neitzel · MIT"
+                + "\nJava " + System.getProperty("java.version") + " · JavaFX " + System.getProperty("javafx.version"));
+        dialog.show();
     }
 
     /** Connects the catalog's model and FXML controls. */

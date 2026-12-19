@@ -4,6 +4,9 @@ A JavaFX desktop application for the zone catalog. It reads and writes the same 
 
 Views bind to ordinary Java models through the NeitzelLib `fx` module. That module's `fx/README.md` is the usage guide. This module is the DNSCheck call site.
 
+**Help → About DNSCheck** shows the desktop build, license and runtime versions.
+Use the menu bar at the top of the screen on macOS or in the main window on Windows and Linux.
+
 ## Build the desktop app
 
 Use a full JDK 25 and Maven. Maven resolves NeitzelLib 1.0.11 from the Gitea Maven package registry.
