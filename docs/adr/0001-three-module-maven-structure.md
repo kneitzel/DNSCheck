@@ -14,6 +14,11 @@ This keeps DNS logic framework-agnostic and testable, allows the CLI to work wit
 
 ## Desktop authority and catalog context
 
+**Implementation note, 19 December 2026.** The original single-editor
+navigation described below has evolved to dockable zone tabs, separate
+Zones and Keys sidebars and a shared record grid. The [desktop guide](../../dnscheck-fx/README.md)
+documents current navigation. The direct core-access boundary remains.
+
 The desktop, like the CLI, runs with the local operator’s filesystem and TSIG key
 access. Service login, MFA, and per-operator/group rights are enforced by the
 service API only; the desktop does not provide that authorization boundary.
@@ -40,7 +45,7 @@ remain unchanged; desktop inspection includes SOA and signature records.
 
 ## Build boundaries
 
-The default Maven reactor includes the desktop. Install NeitzelLib as described
+The default Maven reactor includes the desktop. Resolve the pinned NeitzelLib dependency as described
 in the [desktop guide](../../dnscheck-fx/README.md) before building the full reactor.
 The Docker image packages only service and CLI (`-pl dnscheck-service,dnscheck-cli
 -am`), but copies all four child POMs because Maven discovers the full reactor

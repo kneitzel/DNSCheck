@@ -1,5 +1,7 @@
 # CLI
 
+The examples use `dnscheck` as shorthand for [the Java launcher](install.md#build-the-service-and-cli). Always pass `--dry-run` for inspection. Omitting it enables live reconciliation.
+
 The CLI and [desktop](../dnscheck-fx/README.md) work directly on one local directory.
 They do not use service authentication, owner folders, or its separate zone/key directories.
 
@@ -28,7 +30,7 @@ Unknown JSON fields are rejected, including fields within records.
 }
 ```
 
-An omitted or null TTL ignores TTL; `-1` uses the live zone default and a positive
+An omitted or null TTL ignores TTL; `-1` uses the live zone default and a non-negative
 TTL is enforced. Deletion markers use `"delete": true` with an optional
 `rdataPattern`. Records not managed by the definition remain untouched.
 
@@ -45,7 +47,7 @@ dnscheck reconcile [ZONE] [--directory PATH] [--dry-run]
 
 ```bash
 dnscheck reconcile --directory ./tmp/checkdns --dry-run
-dnscheck reconcile example.com --directory /var/lib/dnscheck/local
+dnscheck reconcile example.com --directory /var/lib/dnscheck/local --dry-run
 dnscheck reconcile --help
 ```
 
@@ -66,6 +68,8 @@ The service retains its scoped `.json` layout and its existing configuration.
 CLI/FX no longer operate directly on service storage.
 
 ## Cron
+
+This system crontab entry includes a user field. Adjust the JAR path and log permissions. Exit code 0 can include detected drift. Inspect the printed outcomes.
 
 ```cron
 0 2 * * * dnscheck /usr/bin/java -jar /usr/local/lib/dnscheck-cli.jar reconcile --dry-run --directory /var/lib/dnscheck/local >> /var/log/dnscheck-cron.log 2>&1

@@ -1,8 +1,16 @@
 # DNSCheck
 
+**[Product handbook](docs/README.md)** · [Source installation](docs/install.md) · [Service operations](docs/operator-guide.md) · [Direct CLI](docs/cli.md) · [Desktop](dnscheck-fx/README.md)
+
+The service manages scoped definitions and operator access. The CLI and FX
+desktop use local files and keys directly. This checkout is in development.
+There is no published release. **Start reconciliation with an explicit dry-run.**
+The example Compose file sets this flag. The bare service and the CLI default
+to applying changes. Direct record mutations are separate operations.
+
 ## AI disclosure
 
-This codebase was produced entirely with AI assistance (Cursor). Human input was limited to prompts, review, and direction.
+The original project disclosure records AI-assisted development with Cursor and human direction and review. The product documentation also uses Codex.
 
 ## Toolset
 
@@ -28,7 +36,7 @@ See [CONTEXT.md](CONTEXT.md) for domain terminology.
 
 ## Prerequisites
 
-- **Java 25** runtime (for pre-built releases) or Docker
+- **JDK 25** and Maven for local builds or Docker Compose
 - **BIND** authoritative nameserver with TSIG configured for AXFR and dynamic updates
 - Network access from DNSCheck to each zone's nameserver (TCP/UDP port 53)
 - Zone definition JSON files and TSIG key files on disk
@@ -45,7 +53,7 @@ See [CONTEXT.md](CONTEXT.md) for domain terminology.
 
    Edit `zones/admin.u/example.com.json` and `keys/admin.u/example.com.key` for your environment (nameserver hostname, TSIG secret). The zone `keyFile` must be a scoped path such as `admin.u/example.com.key`.
 
-2. Start the service and PostgreSQL:
+2. Use this example in an isolated test environment. Replace the sample credentials and check the [database and mount settings](docs/install.md#docker-install). Start the service and PostgreSQL:
 
    ```bash
    docker compose up --build
@@ -57,15 +65,15 @@ See [CONTEXT.md](CONTEXT.md) for domain terminology.
    docker compose logs dnscheck | grep "generated password"
    ```
 
-4. Open the UI at [http://localhost:8080](http://localhost:8080) and log in as `admin`.
+4. Open the UI at `http://localhost:8080` and log in as `admin`.
 
-5. Review reconciliation outcomes (dry-run is enabled by default). When ready to apply live changes, see [Go live](docs/configure.md#go-live) in the configuration guide.
+5. Change the bootstrap password and review reconciliation outcomes. Confirm that the reported mode is dry-run. When ready to apply live changes, see [Go live](docs/configure.md#go-live) in the configuration guide.
 
 ## Documentation
 
 | Guide | Audience |
 |-------|----------|
-| [Install](docs/install.md) | Infrastructure operators — pre-built releases, systemd |
+| [Install](docs/install.md) | Infrastructure operators — source build, systemd and Compose |
 | [Configure](docs/configure.md) | Infrastructure operators — properties, env vars, database, scoped layout |
 | [Migrating to scoped ownership](docs/migration-scoped-ownership.md) | Operators upgrading from flat `zones/` / `keys/` layouts |
 | [Operator guide](docs/operator-guide.md) | DNS operators — web UI workflows |
@@ -78,6 +86,7 @@ API contract: `GET /api/v1/openapi.json` (Swagger UI available in dev profile on
 
 | Artifact | Purpose |
 |----------|---------|
+| `dnscheck-core` | Zone parsing, AXFR, drift detection and DNS updates |
 | `dnscheck-service` | Long-running service: UI, API, scheduler, operator auth |
 | `dnscheck-cli` | One-shot or cron reconciliation without the service |
 | `dnscheck-fx` | JavaFX desktop application for the zone catalog |
