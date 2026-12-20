@@ -121,4 +121,23 @@ class DriftDetectorTest {
     private static LiveZone liveZone(List<DnsRecord> records) {
         return new LiveZone("example.com", 3600, records);
     }
+
+    /** Adding the expected address must preserve other values at the same owner. */
+    @Test
+    void leavesUnmarkedSiblingIntact() {
+        String owner = "mail.example.com.";
+        var definition = zone(List.of(managed(owner, "A", "192.0.2.10", new TtlPolicy.Ignore())));
+        var sibling = new DnsRecord(owner, "A", "192.0.2.11", 600);
+        var changes = detector.detect(definition, liveZone(List.of(sibling)));
+
+        assertEquals(1, changes.size());
+        var only = changes.getFirst();
+        assertEquals(ChangeAction.ADD, only.action());
+        assertEquals(owner, only.nameFqdn());
+        assertEquals("A", only.type());
+        assertEquals("192.0.2.10", only.rdata());
+
+        var present = new DnsRecord(owner, "A", "192.0.2.10", 3600);
+        assertTrue(detector.detect(definition, liveZone(List.of(sibling, present))).isEmpty());
+    }
 }

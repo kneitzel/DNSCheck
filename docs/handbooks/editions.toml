@@ -1,0 +1,148 @@
+# Reading order and approved local destinations. Paths are relative to the project root.
+
+[user]
+title = "User guide"
+lang = "en"
+sections = [
+    "api.task",
+    "access.task",
+    "rights.task",
+    "catalog.task",
+    "keys.task",
+    "drift.task",
+    "runs.task",
+    "records.task",
+    "local.task",
+    "cli.task",
+    "desktop.task",
+    "grid.task",
+    "editor.task",
+]
+references = [
+    "docs/cli.md",
+    "docs/configure.md#admin-bootstrap",
+    "docs/guide/drift.md",
+    "docs/guide/local.md",
+    "docs/install.md",
+    "docs/migration-scoped-ownership.md",
+    "docs/service-map.md",
+]
+
+[operator]
+title = "Operations and troubleshooting"
+lang = "en"
+sections = [
+    "api.troubleshooting",
+    "access.troubleshooting",
+    "rights.troubleshooting",
+    "catalog.troubleshooting",
+    "keys.troubleshooting",
+    "drift.troubleshooting",
+    "runs.troubleshooting",
+    "records.troubleshooting",
+    "local.troubleshooting",
+    "cli.troubleshooting",
+    "desktop.troubleshooting",
+    "grid.troubleshooting",
+    "editor.troubleshooting",
+]
+references = [
+    "dnscheck-fx/README.md#run-during-development",
+    "dnscheck-fx/README.md#saved-grid-setups",
+    "docs/configure.md",
+    "docs/configure.md#database",
+    "docs/guide/rights.md",
+    "docs/migration-scoped-ownership.md#before-you-start",
+]
+
+[developer]
+title = "Developer guide"
+lang = "en"
+sections = [
+    "api.implementation",
+    "access.implementation",
+    "rights.implementation",
+    "catalog.implementation",
+    "keys.implementation",
+    "drift.implementation",
+    "runs.implementation",
+    "records.implementation",
+    "local.implementation",
+    "cli.implementation",
+    "desktop.implementation",
+    "grid.implementation",
+    "editor.implementation",
+]
+references = [
+    "Dockerfile",
+    "dnscheck-cli/src/main/java/de/neitzel/dnscheck/cli/command/ReconcileCommand.java#L55",
+    "dnscheck-cli/src/main/java/de/neitzel/dnscheck/cli/command/ReconcileCommand.java#L73",
+    "dnscheck-core/src/main/java/de/neitzel/dnscheck/core/dns/NsupdateClient.java#L62",
+    "dnscheck-core/src/main/java/de/neitzel/dnscheck/core/drift/DriftDetector.java#L55",
+    "dnscheck-core/src/main/java/de/neitzel/dnscheck/core/drift/DriftDetector.java#L99",
+    "dnscheck-core/src/main/java/de/neitzel/dnscheck/core/key/ScopedKeyFileStore.java",
+    "dnscheck-core/src/main/java/de/neitzel/dnscheck/core/key/ZoneKeyReferenceScanner.java",
+    "dnscheck-core/src/main/java/de/neitzel/dnscheck/core/reconcile/DefaultReconciliationEngine.java#L198",
+    "dnscheck-core/src/main/java/de/neitzel/dnscheck/core/zone/LocalZoneDirectory.java#L112",
+    "dnscheck-core/src/main/java/de/neitzel/dnscheck/core/zone/LocalZoneDirectory.java#L180",
+    "dnscheck-core/src/main/java/de/neitzel/dnscheck/core/zone/LocalZoneDirectory.java#L54",
+    "dnscheck-core/src/main/java/de/neitzel/dnscheck/core/zone/ZoneCatalog.java#L114",
+    "dnscheck-core/src/main/java/de/neitzel/dnscheck/core/zone/ZoneCatalog.java#L59",
+    "dnscheck-core/src/main/java/de/neitzel/dnscheck/core/zone/ZoneDefinitionMutator.java#L137",
+    "dnscheck-core/src/main/java/de/neitzel/dnscheck/core/zone/ZoneDefinitionStore.java#L150",
+    "dnscheck-core/src/main/java/de/neitzel/dnscheck/core/zone/ZoneDefinitionStore.java#L78",
+    "dnscheck-core/src/main/java/de/neitzel/dnscheck/core/zone/ZoneRecordLifecycle.java#L108",
+    "dnscheck-core/src/main/java/de/neitzel/dnscheck/core/zone/ZoneRecordLifecycle.java#L136",
+    "dnscheck-core/src/main/java/de/neitzel/dnscheck/core/zoneview/ZoneViewMerger.java#L36",
+    "dnscheck-fx/src/main/java/de/neitzel/dnscheck/fx/DnsThemes.java",
+    "dnscheck-fx/src/main/java/de/neitzel/dnscheck/fx/FolderLayout.java",
+    "dnscheck-fx/src/main/java/de/neitzel/dnscheck/fx/LocalFileImport.java#L146",
+    "dnscheck-fx/src/main/java/de/neitzel/dnscheck/fx/RecentDirectories.java",
+    "dnscheck-fx/src/main/java/de/neitzel/dnscheck/fx/ZoneFiles.java#L112",
+    "dnscheck-fx/src/main/java/de/neitzel/dnscheck/fx/ZoneFiles.java#L125",
+    "dnscheck-fx/src/main/java/de/neitzel/dnscheck/fx/ZoneFiles.java#L153",
+    "dnscheck-fx/src/main/java/de/neitzel/dnscheck/fx/model/ZoneEditor.java",
+    "dnscheck-fx/src/main/java/de/neitzel/dnscheck/fx/view/ZoneRecordGrid.java",
+    "dnscheck-fx/src/main/resources/de/neitzel/dnscheck/fx/view/Zone.fxml",
+    "dnscheck-service/src/main/frontend/package.json",
+    "dnscheck-service/src/main/frontend/src/App.tsx#L106-L123",
+    "dnscheck-service/src/main/java/de/neitzel/dnscheck/service/api/AuthResourceImpl.java#L94",
+    "dnscheck-service/src/main/java/de/neitzel/dnscheck/service/api/ReconciliationResourceImpl.java#L38",
+    "dnscheck-service/src/main/java/de/neitzel/dnscheck/service/auth/OperatorAuthService.java#L76",
+    "dnscheck-service/src/main/java/de/neitzel/dnscheck/service/auth/OperatorBootstrap.java#L57",
+    "dnscheck-service/src/main/java/de/neitzel/dnscheck/service/auth/OperatorMfaService.java#L71",
+    "dnscheck-service/src/main/java/de/neitzel/dnscheck/service/auth/OperatorRightsService.java#L115",
+    "dnscheck-service/src/main/java/de/neitzel/dnscheck/service/auth/OperatorRightsService.java#L75",
+    "dnscheck-service/src/main/java/de/neitzel/dnscheck/service/auth/RightsSummaryService.java",
+    "dnscheck-service/src/main/java/de/neitzel/dnscheck/service/auth/SessionService.java#L71",
+    "dnscheck-service/src/main/java/de/neitzel/dnscheck/service/keys/KeyUsageService.java",
+    "dnscheck-service/src/main/java/de/neitzel/dnscheck/service/reconcile/ReconciliationService.java#L102",
+    "dnscheck-service/src/main/java/de/neitzel/dnscheck/service/reconcile/ReconciliationService.java#L68",
+    "dnscheck-service/src/main/java/de/neitzel/dnscheck/service/reconcile/ReconciliationService.java#L80",
+    "dnscheck-service/src/main/java/de/neitzel/dnscheck/service/zone/ZoneCatalogService.java#L159",
+    "dnscheck-service/src/main/java/de/neitzel/dnscheck/service/zone/ZoneDeletionMarkerService.java",
+    "dnscheck-service/src/main/java/de/neitzel/dnscheck/service/zone/ZoneRecordService.java#L224",
+    "dnscheck-service/src/main/resources/openapi.yml",
+    "docs/guide/grid.md",
+    "docs/guide/local.md",
+    "docs/operator-guide.md#record-actions",
+]
+
+[specification]
+title = "Functional specification"
+lang = "en"
+chapters = [
+    "docs/guide/api.md",
+    "docs/guide/access.md",
+    "docs/guide/rights.md",
+    "docs/guide/catalog.md",
+    "docs/guide/keys.md",
+    "docs/guide/drift.md",
+    "docs/guide/runs.md",
+    "docs/guide/records.md",
+    "docs/guide/local.md",
+    "docs/guide/cli.md",
+    "docs/guide/desktop.md",
+    "docs/guide/grid.md",
+    "docs/guide/editor.md",
+]

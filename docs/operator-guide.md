@@ -6,7 +6,7 @@ This guide describes day-to-day use of the DNSCheck web UI. Terms match [CONTEXT
 
 1. Open the service URL (default `http://localhost:8080`).
 2. Enter your operator username and password.
-3. Click **Login**.
+3. Supply the additional code when multi-factor authentication is active. Click **Login**. See [enrollment and recovery](guide/access.md).
 
 On first deployment, use the `admin` account. The initial password is printed in service logs when auto-bootstrap runs.
 
@@ -22,7 +22,7 @@ After login, the dashboard shows the latest **reconciliation run** status:
 
 Operators without global admin see only zones where they hold `read` or `write` zone rights (derived from ownership/membership or supplemental grants).
 
-**Reconcile all** (admin only) triggers a full reconciliation run. Use **Dry run** when you want to preview changes without applying `nsupdate`.
+The global **Dry-run reconcile** button requests a full preview. The API requires an administrator for global runs. A manual run for one zone can replace the dashboard status. Compare the returned entries with the catalog.
 
 ## Zone catalog
 
@@ -32,9 +32,11 @@ The catalog lists zone definitions discovered under scoped **owner folders** in 
 |--------|----------------|
 | View catalog | Any authenticated operator (entries filtered by effective rights) |
 | Create zone | `zone-create` global right; target owner must be your `{username}.u` or a member `{groupname}.g` |
-| Edit zone (nameserver, key file) | `zone-create` |
-| Delete zone definition | `zone-create` |
+| Edit zone (nameserver, key file) | `write` on this entry |
+| Delete zone definition | `write` on this entry |
 | Transfer ownership | Personal zone: owner or admin; group zone: admin only |
+
+The table describes API enforcement. The React catalog uses a shared management flag to show create, edit and delete controls. A supplemental writer may have API permission without seeing the catalog controls.
 
 To create a zone, choose the owner folder, zone name, nameserver, and a TSIG key (picker or upload). The zone JSON is stored as `{owner}/{zoneName}.json` with a scoped `keyFile` path (for example `admin.u/example.com.key`).
 
@@ -80,7 +82,7 @@ With **write** on the catalog entry, the Add record form is shown and each row h
 | **Delete record** | Remove from live DNS via `nsupdate`; removed from zone definition if present |
 | **Deletion marker** | Add a managed deletion rule (name, type, optional rdata glob) |
 
-Write access is required for all mutating actions.
+Write access is required for all mutating actions. Treat direct edits as live operations even when the scheduled reconciliation defaults to dry-run. See [recovery after a failed edit](guide/records.md#operations-and-recovery).
 
 ### Per-zone reconcile
 
@@ -111,7 +113,7 @@ Visible only to operators with the **`admin`** global right (group detail keys l
 | Kind | Effect |
 |------|--------|
 | `admin` | Full administration and all zones |
-| `zone-create` | Create, edit, delete zone definitions (within allowed owner folders) |
+| `zone-create` | Create definitions in the operator’s own or member-group folders |
 
 ### Zone grants (supplemental)
 
@@ -120,7 +122,7 @@ Supplemental grants are keyed by **owner folder and zone name** (not DNS zone na
 | Kind | Effect |
 |------|--------|
 | `read` | View zone view and reconciliation outcomes for that catalog entry |
-| `write` | Manage records, promote/demote, delete, per-zone reconcile |
+| `write` | Edit or delete this definition, manage records, per-zone reconcile |
 
 Grants can target an operator or a group. Derived rights from ownership and membership do not require a grant row.
 
@@ -128,7 +130,7 @@ Grants can target an operator or a group. Derived rights from ownership and memb
 
 ```
 Global admin           → everything (except other operators' personal keys)
-Global zone-create     → create/edit/delete zones in allowed owner folders
+Global zone-create     → create zones in allowed owner folders
 Personal/group ownership → read+write on that owner folder's zones
 Supplemental zone read/write → extra access to a specific (owner, zone)
 ```
@@ -137,6 +139,6 @@ An operator can hold multiple grants. Zone rights are per catalog entry `(ownerF
 
 ## API access
 
-Automation can use the REST API with the same session cookie established by `POST /api/v1/auth/login`. The OpenAPI description is at `/api/v1/openapi.json`. Zone paths use `/api/v1/zones/{owner}/{zoneName}/…`.
+The [integration map](service-map.md) links individual operations to the contract and lists their effects. Automation can use the REST API with the same session cookie established by `POST /api/v1/auth/login`. The OpenAPI description is at `/api/v1/openapi.json`. Zone paths use `/api/v1/zones/{owner}/{zoneName}/…`.
 
 For command-line reconciliation without the service, see [CLI](cli.md). For upgrading from a flat on-disk layout, see [Migration](migration-scoped-ownership.md).

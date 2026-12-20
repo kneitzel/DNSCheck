@@ -50,7 +50,7 @@ docker compose up -d
 sudo systemctl restart dnscheck
 ```
 
-Confirm a manual dry-run reconcile in the UI shows expected changes before going live.
+Verify the effective mode in the next run. Direct record edits and explicit live reconciliations can still write when the default is dry-run.
 
 ## Database
 
@@ -133,11 +133,16 @@ Example (`docs/examples/zones/admin.u/example.com.json`):
 }
 ```
 
-Managed records support optional `ttl` (positive value enforces TTL, `-1` uses zone default, omitted ignores TTL). Deletion markers use a `delete` flag with optional `rdata` glob pattern.
+In zone JSON, an omitted or null `ttl` ignores TTL drift, `-1` enforces the
+SOA minimum, and a non-negative integer sets an explicit TTL. A deletion marker
+uses `"delete": true` and the optional glob field **`rdataPattern`**. Setting
+`rdata` alone does not restrict a marker. A missing or blank pattern matches
+**every value** at that name and type. Review the [planned changes](guide/drift.md)
+with a dry-run before applying them.
 
 ## Key file format
 
-Example (`docs/examples/keys/admin.u/example.com.key`):
+The [example key](examples/keys/admin.u/example.com.key) is a public fixture. Replace it for every deployment.
 
 ```
 key "dnscheck-key" {

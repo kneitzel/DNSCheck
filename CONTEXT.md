@@ -39,7 +39,7 @@ When live DNS differs from the expected state: a record is missing, has wrong rd
 _Avoid_: Mismatch, desync, divergence
 
 **Reconciliation**:
-The act of bringing live DNS back in line with expected records, performed via BIND `nsupdate`. Covers three operations: adding missing records, correcting wrong rdata or TTL on managed records, and removing records marked for deletion. All changes for a zone are applied in a single `nsupdate` session.
+Bringing live DNS back in line with expected records. Reconciliation adds missing expected values, corrects enforced TTLs and removes records matched by deletion markers. An unexpected additional value can remain live after adding the expected value. The core uses a signed dnsjava Update request for a zone’s planned changes.
 _Avoid_: Sync, fix, repair (use only as verbs in prose, not as the domain noun)
 
 **Managed record**:
@@ -99,7 +99,7 @@ One zone definition in the catalog. Service entries have an owner and zone name;
 _Avoid_: Zone ID, zone path, zone record
 
 **TTL policy**:
-How a managed record's optional `ttl` field is interpreted: omitted means TTL is ignored during comparison and correction; a positive value is enforced; the sentinel value `-1` means use the zone's default TTL.
+A managed record's optional `ttl` field controls comparison and correction. An omitted or null value ignores TTL differences. A non-negative integer sets an explicit TTL. The value `-1` selects the zone's default TTL.
 _Avoid_: TTL setting, ttl mode
 
 **Zone default TTL**:
@@ -127,7 +127,7 @@ The current record set as held by the authoritative nameserver, retrieved via AX
 _Avoid_: Current DNS, actual DNS, resolved records
 
 **Operator**:
-An authenticated user who manages zone definitions and managed records through the DNSCheck API. Operator accounts, groups, and rights are stored in the application database. Authentication uses server-side sessions. The first admin is bootstrapped via environment variables in production; a default admin account exists in development only.
+An authenticated user who manages zone definitions and managed records through the DNSCheck API. Operator accounts, groups, and rights are stored in the application database. Authentication uses server-side sessions. Production bootstrap accepts both configured values or creates an admin with a generated password when both are absent. The development profile supplies fixed defaults.
 _Avoid_: User, admin, account
 
 **Global right**:
@@ -135,11 +135,11 @@ A permission that applies across all zones in the catalog. Two global rights exi
 _Avoid_: Global permission, system role, admin right
 
 **Zone right**:
-A permission scoped to a single zone catalog entry. Two zone rights exist: `read` (view zone view and reconciliation outcomes) and `write` (manage records, promote, demote, delete, and trigger reconcile for that entry). Rights are derived from zone ownership and group membership; supplemental grants extend access beyond what ownership provides.
+A permission scoped to a single zone catalog entry. The two zone rights are `read` (view zone view and reconciliation outcomes) and `write` (edit or delete the definition, manage records, promote, demote, delete, and trigger reconcile for that entry). Rights are derived from zone ownership and group membership; supplemental grants extend access beyond what ownership provides.
 _Avoid_: Zone permission, local role, scoped access
 
 **Supplemental zone grant**:
-An explicit zone right assigned to an operator beyond what is derived from zone ownership. Identified by owner folder and zone name. Used to grant access to non-owners on personal zones or to add rights outside the default ownership rules.
+An explicit zone right assigned to an operator or group beyond what is derived from zone ownership. Identified by owner folder and zone name. Used to grant access to non-owners on personal zones or to add rights outside the default ownership rules.
 _Avoid_: Extra grant, delegated access, zone permission override
 
 **Zone management**:

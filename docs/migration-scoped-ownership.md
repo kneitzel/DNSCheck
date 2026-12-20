@@ -42,7 +42,7 @@ Anything left at the catalog or keys **root** (flat `*.json` / `*.key`) is ignor
 
 ## Before you start
 
-1. Enable **dry-run** (`DNSCHECK_DRY_RUN=true`) if the service is running.
+1. Stop the service and external writers before moving any files. Set `DNSCHECK_DRY_RUN=true` for the restart.
 2. Back up `zones/`, `keys/`, and the operator database.
 3. Decide the destination owner folder for each flat zone and key (personal `.u` vs group `.g`).
 4. Plan downtime or a maintenance window if clients still call the old `/api/v1/zones/{zoneName}` routes (scoped ownership uses `/api/v1/zones/{owner}/{zoneName}`).
@@ -120,19 +120,13 @@ Derived rights (personal folder owner, group members, global admin) do **not** n
 ## Verify
 
 1. Confirm no unmanaged flat files remain at `zones/` or `keys/` roots (or accept that they stay ignored).
-2. Restart the service (or run the CLI against the same directories).
+2. Restart the service in dry-run mode. Compare the number of valid scoped entries with your original inventory.
 3. In the UI: zone catalog shows owner folders; missing-keys panel is empty for readable zones.
-4. Dry-run reconcile:
-
-   ```bash
-   dnscheck reconcile --dry-run
-   dnscheck reconcile admin.u/example.com --dry-run
-   ```
-
-5. Spot-check zone view and a per-zone reconcile for one migrated entry.
+4. Use the dashboard’s **Dry-run reconcile** as an administrator. Verify the mode, each expected owner and its zone outcomes.
+5. Spot-check the zone view and a per-zone dry-run for one migrated entry using a writer account. Check permissions with a separate reader. Restore the matching files and database from backup if owner mappings are wrong.
 
 ## Related docs
 
 - [Configure](configure.md) — path layout and filename rules
-- [CLI](cli.md) — `dnscheck reconcile {owner}/{zoneName}`
+- [CLI](cli.md) — separate local `.domain` files, outside this service migration
 - [Operator guide](operator-guide.md) — UI workflows after migration

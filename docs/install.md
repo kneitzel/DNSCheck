@@ -1,121 +1,112 @@
-# Install
+# Install DNSCheck from a checkout
 
-This guide covers installing DNSCheck from **pre-built release artifacts**. Building from source is out of scope here.
+This development line has no published release. Use the checked-out source and
+the versions in its POMs. Keep an initial deployment isolated, with a test zone
+that you administer. Start with **dry-run explicitly enabled**. A dry-run still
+contacts the authoritative server. It affects reconciliation only. Direct
+record edits have their own write path.
 
-## Release artifacts
+## Choose a deployment
 
-A release contains:
+| Task | Approach | Storage |
+| --- | --- | --- |
+| Service with web UI | Docker Compose or a Quarkus application directory | Scoped definitions, scoped keys, operator database |
+| Command-line run | Shaded JAR on Java 25 | One local directory containing `.domain` files and keys |
+| Desktop | [Build the app image](../dnscheck-fx/README.md#build-the-desktop-app) on the target OS | Same local format as the CLI |
 
-| Artifact | Path in archive | Purpose |
-|----------|-----------------|---------|
-| Service | `service/quarkus-run.jar` + `service/lib/` | Quarkus application |
-| CLI | `cli/dnscheck-cli.jar` | Shaded CLI jar |
+The service and CLI use the [core library](../dnscheck-core/pom.xml).
+Build with a full JDK 25 and Maven. The checked-in [Linux workflow](../.github/workflows/build.yml)
+uses Node 26.13.0 and npm for the frontend. The service build includes
+frontend assets. A test run with Quinoa disabled does not validate those assets.
 
-Requirements: **Java 25** (JRE or JDK).
+## Build the service and CLI
 
-## Zone catalog and keys
+Run from the checkout root. The following commands include the core dependency
+and leave out the JavaFX desktop.
 
-Before starting DNSCheck, prepare **scoped owner folders** for zone definitions and TSIG keys:
-
-```bash
-sudo mkdir -p /var/lib/dnscheck/zones/admin.u /var/lib/dnscheck/keys/admin.u
-sudo cp docs/examples/zones/admin.u/example.com.json /var/lib/dnscheck/zones/admin.u/
-sudo cp docs/examples/keys/admin.u/example.com.key /var/lib/dnscheck/keys/admin.u/
+```sh
+(cd dnscheck-service/src/main/frontend && npm ci && npm run generate-api && npm test)
+mvn -pl dnscheck-service,dnscheck-cli -am clean package
+java -jar dnscheck-cli/target/dnscheck-cli-0.0.1-SNAPSHOT.jar reconcile --help
 ```
 
-Edit the copied files for your nameserver and TSIG credentials. The `keyFile` field in a zone definition is a path relative to the keys directory (for example `admin.u/example.com.key`). See [Configure](configure.md) and [Migration](migration-scoped-ownership.md) if you are upgrading from a flat layout.
+The CLI currently declares `0.0.1-SNAPSHOT` in its [module POM](../dnscheck-cli/pom.xml).
+The parent, core, service and desktop declare `0.1.0-SNAPSHOT`. Recheck the
+actual filenames on another checkout. Expect the help to include a bare zone
+name, `--directory` and `--dry-run`. Invoke the JAR with `java -jar`. The
+short command `dnscheck` in the [CLI guide](cli.md) assumes a local launcher.
 
 ## Install the service
 
-1. Unpack the release to `/opt/dnscheck`:
+1. Preserve the **entire** `dnscheck-service/target/quarkus-app/` directory.
+   The launcher uses sibling dependencies. For the [systemd example](examples/dnscheck.service),
+   copy its contents into a new `/opt/dnscheck/service/`. Check that
+   `/opt/dnscheck/service/quarkus-run.jar` and `/opt/dnscheck/service/lib/` exist.
+   The example assumes `/usr/bin/java` selects Java 25 and a dedicated
+   `dnscheck` user and group already exist.
+2. Prepare `/var/lib/dnscheck/zones/admin.u/` and `/var/lib/dnscheck/keys/admin.u/`.
+   Use [the definition example](examples/zones/admin.u/example.com.json)
+   with a test zone, matching filename, reachable authoritative server and your
+   own test key. The committed sample key is public. Confirm the service user
+   can read both trees and write where administration is intended. Follow the
+   [migration guide](migration-scoped-ownership.md) for existing flat files.
+3. Configure the database **at build time and runtime** for the selected driver.
+   For PostgreSQL use `-Dquarkus.datasource.db-kind=postgresql` when packaging
+   the service with Maven. Supply an existing database, matching username
+   and actual password. Store the environment file at `/etc/dnscheck/dnscheck.env`
+   with access restricted to the service deployment. Replace the placeholder.
 
-   ```bash
-   sudo mkdir -p /opt/dnscheck
-   sudo tar -xzf dnscheck-<version>.tar.gz -C /opt/dnscheck
-   ```
-
-2. Create an environment file `/etc/dnscheck/dnscheck.env`:
-
-   ```bash
-   QUARKUS_PROFILE=prod
-   QUARKUS_DATASOURCE_DB_KIND=postgresql
-   QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://localhost:5432/dnscheck
-   QUARKUS_DATASOURCE_USERNAME=dnscheck
-   QUARKUS_DATASOURCE_PASSWORD=change-me
-   QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION=update
-   DNSCHECK_ZONES_DIR=/var/lib/dnscheck/zones
-   DNSCHECK_KEYS_DIR=/var/lib/dnscheck/keys
-   DNSCHECK_DRY_RUN=true
-   ```
-
-   Omit `DNSCHECK_BOOTSTRAP_ADMIN_*` on first start to auto-generate an `admin` password (logged once). Or set both variables to choose credentials explicitly.
-
-3. Install the systemd unit:
-
-   ```bash
-   sudo cp docs/examples/dnscheck.service /etc/systemd/system/
-   sudo systemctl daemon-reload
-   sudo systemctl enable --now dnscheck
-   ```
-
-4. Read the bootstrap password from the journal on first start:
-
-   ```bash
-   sudo journalctl -u dnscheck | grep "generated password"
-   ```
-
-5. Open `http://<host>:8080` and log in.
-
-See [Configure](configure.md) for all settings and the [go-live](configure.md#go-live) step.
-
-## Install the CLI
-
-Copy `cli/dnscheck-cli.jar` anywhere on the PATH or invoke by full path:
-
-```bash
-sudo cp cli/dnscheck-cli.jar /usr/local/bin/dnscheck
-sudo chmod +x /usr/local/bin/dnscheck
+```text
+QUARKUS_PROFILE=prod
+QUARKUS_DATASOURCE_DB_KIND=postgresql
+QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://localhost:5432/dnscheck
+QUARKUS_DATASOURCE_USERNAME=dnscheck
+QUARKUS_DATASOURCE_PASSWORD=REPLACE_BEFORE_START
+QUARKUS_HIBERNATE_ORM_SCHEMA_MANAGEMENT_STRATEGY=update
+DNSCHECK_ZONES_DIR=/var/lib/dnscheck/zones
+DNSCHECK_KEYS_DIR=/var/lib/dnscheck/keys
+DNSCHECK_DRY_RUN=true
 ```
 
-Verify:
+4. Check [bootstrap settings](configure.md#admin-bootstrap) before starting.
+   Install the example only after adapting it to your system.
 
-```bash
-dnscheck --help
-dnscheck reconcile --help
+```sh
+sudo cp docs/examples/dnscheck.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl start dnscheck
+sudo systemctl status dnscheck
 ```
 
-The CLI reads one local directory of `.domain` definitions and colocated keys. Set `DNSCHECK_DIRECTORY` or pass `--directory`. See [CLI](cli.md) for format and migration.
+5. Inspect the local service log privately. When automatic bootstrap ran,
+   change the generated password on first login. Verify `GET /api/v1/health`,
+   the actual database connection, visible owners, catalog validation and
+   missing keys. Check a single authorized zone with an explicit dry-run.
+   Confirm the resulting mode and outcome before enabling automatic service
+   startup. A healthy HTTP endpoint alone says nothing about AXFR.
 
 ## Docker install
 
-Docker is the recommended path when you want PostgreSQL bundled. From the repository or release tree:
+Use the repository's [Compose setup](../README.md#quick-start-docker).
+The [Dockerfile](../Dockerfile) packages the CLI and service, and runs as an
+unprivileged user. Ensure the container can access bind mounts. Compose
+includes example database credentials, publishes port 8080, mounts both service
+trees and requests PostgreSQL. Check the effective database kind in the startup
+log. The Docker build currently leaves the datasource kind at its build default,
+while Compose supplies a runtime override. Resolve any build-time mismatch
+before using persistent data. Keep test credentials and ports isolated.
 
-```bash
-mkdir -p zones/admin.u keys/admin.u
-cp docs/examples/zones/admin.u/example.com.json zones/admin.u/
-cp docs/examples/keys/admin.u/example.com.key keys/admin.u/
-docker compose up --build
-```
+For a **local-format** CLI run with no write request, mount the directory explicitly.
 
-See [README](../README.md#quick-start-docker) for first-login steps.
-
-### CLI via Docker
-
-Use the same image with the `cli` entrypoint:
-
-```bash
+```sh
 docker compose run --rm -v "$PWD/checkdns:/data/local" dnscheck cli reconcile --directory /data/local --dry-run
-docker compose run --rm -v "$PWD/checkdns:/data/local" dnscheck cli reconcile example.com --directory /data/local
 ```
 
-Mount the local directory containing `.domain` definitions and their keys. The service retains its separate scoped storage.
+## Rehearse recovery
 
-### Host networking
-
-If the nameserver is only reachable from the host network stack, add to the `dnscheck` service in `docker-compose.yml`:
-
-```yaml
-network_mode: host
-```
-
-Remove the `ports:` mapping when using host networking. Ensure zone definitions reference a nameserver reachable from the container's network context.
+Stop writes and scheduled runs. Take a consistent backup of both service
+trees, the database, and deployment settings. Restore into an isolated location
+and keep updates disabled during verification. Compare the owner and grant
+inventory, definition count, scoped key references and dry-run outcomes against
+the known state. A restored definition may describe an older desired state.
+Review the differences before authorizing [live reconciliation](configure.md#go-live).

@@ -1,5 +1,7 @@
 # DNSCheck FX
 
+[Product handbook](../docs/README.md) · [File versus live updates](../docs/guide/editor.md) · [Recover a working session](../docs/guide/desktop.md)
+
 A JavaFX desktop application for the zone catalog. It reads and writes the same zone definition files as the CLI, and it reconciles one catalog entry. It does not use the operator database or the HTTP API.
 
 Views bind to ordinary Java models through the NeitzelLib `fx` module. That module's `fx/README.md` is the usage guide. This module is the DNSCheck call site.
