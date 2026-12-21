@@ -43,15 +43,14 @@ See [CONTEXT.md](CONTEXT.md) for domain terminology.
 
 ## Quick start (Docker)
 
-1. Copy example zone and key files into scoped owner folders:
+1. Create scoped folders and copy the example definition:
 
    ```bash
    mkdir -p zones/admin.u keys/admin.u
    cp docs/examples/zones/admin.u/example.com.json zones/admin.u/
-   cp docs/examples/keys/admin.u/example.com.key keys/admin.u/
    ```
 
-   Edit `zones/admin.u/example.com.json` and `keys/admin.u/example.com.key` for your environment (nameserver hostname, TSIG secret). The zone `keyFile` must be a scoped path such as `admin.u/example.com.key`.
+   Set the nameserver in `zones/admin.u/example.com.json`. Supply the matching [BIND key file](docs/configure.md#key-file-format) at `keys/admin.u/example.com.key`. The definition references it as `admin.u/example.com.key` relative to the keys directory.
 
 2. Use this example in an isolated test environment. Replace the sample credentials and check the [database and mount settings](docs/install.md#docker-install). Start the service and PostgreSQL:
 

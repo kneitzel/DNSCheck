@@ -7,6 +7,7 @@ import javafx.application.Platform;
 import javafx.scene.control.*;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import java.util.List;
 import java.util.concurrent.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -35,6 +36,14 @@ class RecordDialogTest {
     @Test void newRecordDefaultsToFileOnlyAndUsesTheSameDialog() throws Exception {
         onFx(() -> {
             var dialog = new RecordDialog(null, "example.com", null);
+            var types = recordType(dialog);
+            assertFalse(types.isEditable());
+            assertFalse(types.isDisabled());
+            assertEquals("A", types.getValue());
+            assertEquals(types.getItems().stream().distinct().sorted().toList(), types.getItems());
+            assertTrue(types.getItems().containsAll(List.of("AAAA", "CAA", "HTTPS", "MX", "NSAP-PTR",
+                    "RESINFO", "RRSIG", "SVCB", "TLSA", "ZONEMD")));
+            assertTrue(types.getItems().stream().noneMatch(List.of("SOA", "OPT", "TSIG", "ANY", "AXFR")::contains));
             assertTrue(box(dialog, "recordStore").isSelected());
             assertFalse(box(dialog, "recordOnline").isSelected());
             ((TextField) dialog.getDialogPane().lookup("#recordName")).setText("www");
@@ -42,6 +51,7 @@ class RecordDialogTest {
             Platform.runLater(() -> button(dialog, "applyRecordButton").fire());
             RecordChange result = dialog.showAndWait().orElseThrow();
             assertTrue(result.store()); assertFalse(result.online());
+            assertEquals("A", result.replacement().type());
             assertEquals("www.example.com.", result.replacement().nameFqdn());
             return null;
         });
@@ -55,19 +65,25 @@ class RecordDialogTest {
         onFx(() -> {
             var live = new DnsRecord("www.example.com.", "A", "192.0.2.1", 300);
             var dialog = new RecordDialog(null, "example.com", new RecordRow(null, live, "Live only"));
+            assertTrue(recordType(dialog).isDisabled());
+            assertEquals("A", recordType(dialog).getValue());
             assertFalse(((TextField) dialog.getDialogPane().lookup("#recordName")).isEditable());
             assertTrue(button(dialog, "applyRecordButton").isDisabled());
             Platform.runLater(() -> {
                 button(dialog, "editRecordButton").fire();
                 assertTrue(dialog.isShowing());
                 assertTrue(((TextField) dialog.getDialogPane().lookup("#recordName")).isEditable());
+                recordType(dialog).getSelectionModel().select("AAAA");
                 box(dialog, "recordOnline").setSelected(true);
-                ((TextArea) dialog.getDialogPane().lookup("#recordRdata")).setText("192.0.2.2");
+                ((TextArea) dialog.getDialogPane().lookup("#recordRdata")).setText("2001:db8::2");
                 button(dialog, "applyRecordButton").fire();
             });
             RecordChange result = dialog.showAndWait().orElseThrow();
             assertFalse(result.store()); assertTrue(result.online());
-            assertEquals("192.0.2.2", result.replacement().rdata());
+            assertFalse(recordType(dialog).isDisabled());
+            assertFalse(recordType(dialog).isEditable());
+            assertEquals("AAAA", result.replacement().type());
+            assertEquals("2001:db8:0:0:0:0:0:2", result.replacement().rdata());
             return null;
         });
     }
@@ -99,7 +115,7 @@ class RecordDialogTest {
         onFx(() -> {
             var dialog = new RecordDialog(null, "example.com", null);
             ((TextField) dialog.getDialogPane().lookup("#recordName")).setText("old");
-            ((TextField) dialog.getDialogPane().lookup("#recordType")).setText("TXT");
+            recordType(dialog).getSelectionModel().select("TXT");
             box(dialog, "recordRemoval").setSelected(true);
             ((TextField) dialog.getDialogPane().lookup("#recordPattern")).setText("old*");
             assertTrue(dialog.getDialogPane().lookup("#recordRdata").isDisabled());
@@ -107,6 +123,7 @@ class RecordDialogTest {
             Platform.runLater(() -> button(dialog, "applyRecordButton").fire());
             var result = dialog.showAndWait().orElseThrow();
             assertTrue(result.replacement().deletionMarker());
+            assertEquals("TXT", result.replacement().type());
             assertEquals("old*", result.replacement().rdataPattern());
             assertNull(result.replacement().rdata());
             return null;
@@ -121,12 +138,46 @@ class RecordDialogTest {
         onFx(() -> {
             var soa = new DnsRecord("example.com.", "SOA", "ns.example.com. hostmaster.example.com. 1 60 60 60 60", 300);
             var dialog = new RecordDialog(null, "example.com", new RecordRow(null, soa, "Live only"));
+            assertTrue(recordType(dialog).isDisabled());
+            assertEquals("SOA", recordType(dialog).getValue());
             assertTrue(button(dialog, "editRecordButton").isDisabled());
             assertTrue(button(dialog, "applyRecordButton").isDisabled());
             assertTrue(((Label) dialog.getDialogPane().lookup("#recordDetails")).getText().contains("Live TTL: 300"));
             return null;
         });
     }
+    /**
+     * Numeric codes retain their identity even when dnsjava lacks the IANA mnemonic.
+     *
+     * @throws Exception if dialog interaction fails
+     */
+    @Test void storedNumericTypesRoundTripThroughTheSelector() throws Exception {
+        onFx(() -> {
+            for (String code : List.of("TYPE261", "TYPE65280")) {
+                var stored = new RecordSpec("www.example.com.", code, null, "*", true, new TtlPolicy.Ignore());
+                var dialog = new RecordDialog(null, "example.com", new RecordRow(stored, null, "Removal"));
+                assertEquals(code.equals("TYPE261") ? "RESINFO" : code, recordType(dialog).getValue());
+                Platform.runLater(() -> {
+                    button(dialog, "editRecordButton").fire();
+                    button(dialog, "applyRecordButton").fire();
+                });
+                assertEquals(code, dialog.showAndWait().orElseThrow().replacement().type());
+            }
+            return null;
+        });
+    }
+
+    /**
+     * Finds the non-editable type selector.
+     *
+     * @param dialog dialog being inspected
+     * @return record type dropdown
+     */
+    @SuppressWarnings("unchecked")
+    private static ComboBox<String> recordType(RecordDialog dialog) {
+        return (ComboBox<String>) dialog.getDialogPane().lookup("#recordType");
+    }
+
     /**
      * Finds a checkbox by its FXML or CSS identifier.
      *

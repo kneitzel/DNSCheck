@@ -1,6 +1,6 @@
 # DNSCheck · Product handbook
 
-**Development snapshot · 19 December 2026 · Source revision `6bfdd05`**
+**Development snapshot · 21 December 2026 · Source revision `c558aad`**
 
 DNSCheck compares expected records with an authoritative zone transfer. It can report drift or apply a planned set of changes. Choose the correct catalog before working with credentials or data. The [glossary](../CONTEXT.md) defines a managed record, a zone catalog entry and a deletion marker.
 
@@ -28,6 +28,10 @@ DNSCheck compares expected records with an authoritative zone transfer. It can r
 11. **Desktop workspace and settings** · [Restore a working session without losing pending edits](guide/desktop.md#procedure)
 12. **Record grid and live refresh** · [Distinguish a hidden row from missing DNS data](guide/grid.md#procedure)
 13. **Desktop record changes** · [Choose file storage and immediate online action separately](guide/editor.md#procedure)
+
+## Choosing a record type
+
+The [desktop record dialog](guide/editor.md#procedure) lets you choose a type for a new record or change it on an editable row. The [web Add record form](guide/records.md#procedure) offers the same choices. Web Edit keeps the selected record’s name and type fixed.
 
 ## Example walkthrough
 

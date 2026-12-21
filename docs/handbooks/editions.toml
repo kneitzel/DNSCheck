@@ -75,6 +75,11 @@ sections = [
 ]
 references = [
     "Dockerfile",
+    "dnscheck-core/src/main/resources/dns-record-types.json",
+    "dnscheck-fx/src/main/java/de/neitzel/dnscheck/fx/view/RecordDialog.java#L187",
+    "dnscheck-service/src/main/frontend/src/components/ZoneViewPanel.tsx#L31",
+    "dnscheck-service/src/main/frontend/src/App.tsx#L186",
+    "dnscheck-service/src/main/frontend/src/App.tsx#L319",
     "dnscheck-cli/src/main/java/de/neitzel/dnscheck/cli/command/ReconcileCommand.java#L55",
     "dnscheck-cli/src/main/java/de/neitzel/dnscheck/cli/command/ReconcileCommand.java#L73",
     "dnscheck-core/src/main/java/de/neitzel/dnscheck/core/dns/NsupdateClient.java#L62",

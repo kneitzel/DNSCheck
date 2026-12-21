@@ -73,10 +73,12 @@ Each record shows a **record status**:
 
 With **write** on the catalog entry, the Add record form is shown and each row has an overflow menu (⋮) for mutations. Operators with **read** only see the table and Refresh.
 
+Choose **Type** before filling in **Rdata**. The first selection is **A**. The form keeps the last type after a successful add. Check it before adding another record. A registered name can appear as a numeric code in the table, for example **RESINFO** as **TYPE261**. See the [record procedure](guide/records.md#procedure).
+
 | Action | Effect |
 |--------|--------|
-| **Create record** | Add a record to live DNS; optionally enforce (add to zone definition) |
-| **Edit** | Change rdata or TTL. For enforced/drifted records, updates the zone definition and live DNS. For ad-hoc records, updates live DNS only. |
+| **Add record** | Add a record to live DNS; optionally enforce (add to zone definition) |
+| **Edit** | Keep the name and type fixed and change rdata or TTL. For enforced/drifted records, updates the zone definition and live DNS. For ad-hoc records, updates live DNS only. |
 | **Promote** | Add an ad-hoc live record to the zone definition (enforcement) |
 | **Demote** | Remove from zone definition; record stays in live DNS as ad-hoc |
 | **Delete record** | Remove from live DNS via `nsupdate`; removed from zone definition if present |

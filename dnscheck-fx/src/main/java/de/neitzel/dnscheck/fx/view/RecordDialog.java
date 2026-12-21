@@ -1,5 +1,7 @@
 package de.neitzel.dnscheck.fx.view;
 
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import de.neitzel.fx.i18n.Messages;
 import de.neitzel.dnscheck.fx.ZoneFiles;
 import de.neitzel.dnscheck.fx.model.RecordChange;
@@ -13,9 +15,20 @@ import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
+import org.xbill.DNS.Type;
+
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.Objects;
 
 /** One details/edit dialog for stored entries, live records, removal markers and new records. */
 public class RecordDialog extends Dialog<RecordChange> {
+    /** IANA names mapped to the spelling understood by the bundled dnsjava version. */
+    private static final Map<String, String> RECORD_TYPES = loadRecordTypes();
+
     /** Zone definition supplying defaults and validation context. */
     private final String zone;
     /** Existing row being edited, when present. */
@@ -23,7 +36,7 @@ public class RecordDialog extends Dialog<RecordChange> {
     /** Input for the DNS owner name. */
     private final TextField name = new TextField();
     /** Input for the record type. */
-    private final TextField type = new TextField();
+    private final ComboBox<String> type = new ComboBox<>();
     /** Input for expected record data. */
     private final TextArea rdata = new TextArea();
     /** Input for the record's TTL policy. */
@@ -83,7 +96,7 @@ public class RecordDialog extends Dialog<RecordChange> {
             draft.setTtl(Long.toString(original.live().ttl()));
         }
         name.setText(draft.getName()); name.setId("recordName");
-        type.setText(draft.getType()); type.setId("recordType");
+        initializeType(draft.getType());
         rdata.setText(draft.getRdata()); rdata.setId("recordRdata");
         rdata.setPrefRowCount(3); rdata.setWrapText(true);
         ttl.setText(draft.getTtl()); ttl.setId("recordTtl");
@@ -137,7 +150,9 @@ public class RecordDialog extends Dialog<RecordChange> {
         applyButton.addEventFilter(ActionEvent.ACTION, event -> {
             try {
                 RecordEditor value = new RecordEditor();
-                value.setName(name.getText()); value.setType(type.getText()); value.setRdata(rdata.getText());
+                value.setName(name.getText());
+                value.setType(RECORD_TYPES.getOrDefault(type.getValue(), type.getValue()));
+                value.setRdata(rdata.getText());
                 value.setTtl(ttl.getText()); value.setDeletionMarker(removal.isSelected()); value.setRdataPattern(pattern.getText());
                 validated = new RecordChange(original, ZoneFiles.validateRecord(zone, value.toSpec()),
                         store.isSelected(), online.isSelected());
@@ -149,9 +164,43 @@ public class RecordDialog extends Dialog<RecordChange> {
         updateFields();
     }
 
+    /**
+     * Reads the shared list of selectable zone record types once, without network access.
+     *
+     * @return DNS type names and their corresponding validation inputs
+     * @throws UncheckedIOException if the bundled catalog cannot be read
+     */
+    private static Map<String, String> loadRecordTypes() {
+        var stream = RecordDialog.class.getResourceAsStream("/dns-record-types.json");
+        try (var reader = new InputStreamReader(Objects.requireNonNull(stream), StandardCharsets.UTF_8)) {
+            return new Gson().fromJson(reader, new TypeToken<Map<String, String>>() {});
+        } catch (IOException failure) {
+            throw new UncheckedIOException(failure);
+        }
+    }
+
+    /**
+     * Selects the current type by its DNS code so numeric and named aliases agree.
+     *
+     * @param initialType type from the stored record, live record or new record defaults
+     */
+    private void initializeType(String initialType) {
+        type.setId("recordType");
+        type.setMaxWidth(Double.MAX_VALUE);
+        type.getItems().setAll(RECORD_TYPES.keySet().stream().sorted().toList());
+        int code = Type.value(initialType, true);
+        String current = code < 0 ? initialType : Type.string(code);
+        String selected = RECORD_TYPES.entrySet().stream()
+                .filter(entry -> entry.getValue().equals(current))
+                .map(Map.Entry::getKey).findFirst().orElse(current);
+        // Keep private or legacy types selectable only for the record that already uses them.
+        if (!type.getItems().contains(selected)) type.getItems().add(selected);
+        type.setValue(selected);
+    }
+
     /** Updates enabled fields when edit mode, record kind or destinations change. */
     private void updateFields() {
-        name.setEditable(editing); type.setEditable(editing); rdata.setEditable(editing); ttl.setEditable(editing); pattern.setEditable(editing);
+        name.setEditable(editing); type.setDisable(!editing); rdata.setEditable(editing); ttl.setEditable(editing); pattern.setEditable(editing);
         removal.setDisable(!editing); store.setDisable(!editing); online.setDisable(!editing);
         rdata.setDisable(removal.isSelected()); ttl.setDisable(removal.isSelected()); pattern.setDisable(!removal.isSelected());
     }
