@@ -236,8 +236,10 @@ Double-click a row or choose **Record details…** to inspect it. The dialog sho
 file intent and current live value/TTL. Choose **Edit** to enable its fields.
 **New record…** opens the same dialog already in edit mode. Choose
 **Type** from the dropdown. New records default to **A**. An existing record
-keeps its type until you choose another. Enter a value valid for the selected
-type. See [record changes](../docs/guide/editor.md) for numeric types.
+keeps its type until you choose another. For example, changing **A** to **AAAA**
+requires an IPv6 address. For a removal entry, the selected type limits which
+records the pattern can match. See [record changes](../docs/guide/editor.md)
+for numeric types and validation errors.
 
 There are independent checkboxes for:
 

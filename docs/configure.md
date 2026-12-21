@@ -142,7 +142,7 @@ with a dry-run before applying them.
 
 ## Key file format
 
-The [example key](examples/keys/admin.u/example.com.key) is a public fixture. Replace it for every deployment.
+Supply the key configured for your zone at the path specified by `keyFile` under the keys directory. The example below illustrates the file format. Its secret is public and unsuitable for deployment.
 
 ```
 key "dnscheck-key" {
