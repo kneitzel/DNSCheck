@@ -73,6 +73,8 @@ Each record shows a **record status**:
 
 With **write** on the catalog entry, the Add record form is shown and each row has an overflow menu (⋮) for mutations. Operators with **read** only see the table and Refresh.
 
+Choose **Type** from the dropdown when adding a record. The default is **A**. For newer types, DNSCheck can show a numeric code in the records table, such as TYPE261 for RESINFO. Editing an existing record keeps its name and type fixed.
+
 | Action | Effect |
 |--------|--------|
 | **Create record** | Add a record to live DNS; optionally enforce (add to zone definition) |

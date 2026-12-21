@@ -23,9 +23,29 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
+import recordTypes from "../../../../../../dnscheck-core/src/main/resources/dns-record-types.json";
 import type { ZoneViewRecord, ZoneViewResponse } from "../generated";
 import { STATUS_COLORS, STATUS_LABELS } from "../zoneViewConstants";
 import { ScopedPathLabel } from "./OwnerFolderLabel";
+
+export function RecordTypeSelect({ value, onChange }: { value: string; onChange: (type: string) => void }) {
+  return (
+    <TextField
+      select
+      id="record-type"
+      label="Type"
+      size="small"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      slotProps={{ select: { native: true } }}
+      sx={{ minWidth: 150 }}
+    >
+      {Object.entries(recordTypes).map(([name, type]) => (
+        <option key={name} value={type}>{name}</option>
+      ))}
+    </TextField>
+  );
+}
 
 type ZoneViewPanelProps = {
   selectedZone: string;
@@ -139,13 +159,7 @@ export function ZoneViewPanel({
               onChange={(event) => onRecordNameChange(event.target.value)}
               placeholder="wiki"
             />
-            <TextField
-              label="Type"
-              size="small"
-              value={recordType}
-              onChange={(event) => onRecordTypeChange(event.target.value)}
-              sx={{ width: 100 }}
-            />
+            <RecordTypeSelect value={recordType} onChange={onRecordTypeChange} />
             <TextField
               label="Rdata"
               size="small"
