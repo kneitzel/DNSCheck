@@ -1,6 +1,6 @@
 # DNSCheck
 
-**[Product handbook](docs/README.md)** · [Source installation](docs/install.md) · [Service operations](docs/operator-guide.md) · [Direct CLI](docs/cli.md) · [Desktop](dnscheck-fx/README.md)
+**[Product handbook](docs/README.md)** · [Source installation](docs/OPERATIONS.md#install-dnscheck-from-a-checkout) · [Service operations](docs/USER_GUIDE.md#operator-guide) · [Direct CLI](docs/cli.md) · [Desktop](dnscheck-fx/README.md)
 
 The service manages scoped definitions and operator access. The CLI and FX
 desktop use local files and keys directly. This checkout is in development.
@@ -50,9 +50,9 @@ See [CONTEXT.md](CONTEXT.md) for domain terminology.
    cp docs/examples/zones/admin.u/example.com.json zones/admin.u/
    ```
 
-   Set the nameserver in `zones/admin.u/example.com.json`. Supply the matching [BIND key file](docs/configure.md#key-file-format) at `keys/admin.u/example.com.key`. The definition references it as `admin.u/example.com.key` relative to the keys directory.
+   Set the nameserver in `zones/admin.u/example.com.json`. Supply the matching [BIND key file](docs/OPERATIONS.md#key-file-format) at `keys/admin.u/example.com.key`. The definition references it as `admin.u/example.com.key` relative to the keys directory.
 
-2. Use this example in an isolated test environment. Replace the sample credentials and check the [database and mount settings](docs/install.md#docker-install). Start the service and PostgreSQL:
+2. Use this example in an isolated test environment. Replace the sample credentials and check the [database and mount settings](docs/OPERATIONS.md#docker-install). Start the service and PostgreSQL:
 
    ```bash
    docker compose up --build
@@ -66,16 +66,16 @@ See [CONTEXT.md](CONTEXT.md) for domain terminology.
 
 4. Open the UI at `http://localhost:8080` and log in as `admin`.
 
-5. Change the bootstrap password and review reconciliation outcomes. Confirm that the reported mode is dry-run. When ready to apply live changes, see [Go live](docs/configure.md#go-live) in the configuration guide.
+5. Change the bootstrap password and review reconciliation outcomes. Confirm that the reported mode is dry-run. When ready to apply live changes, see [Go live](docs/OPERATIONS.md#go-live) in the configuration guide.
 
 ## Documentation
 
 | Guide | Audience |
 |-------|----------|
-| [Install](docs/install.md) | Infrastructure operators — source build, systemd and Compose |
-| [Configure](docs/configure.md) | Infrastructure operators — properties, env vars, database, scoped layout |
+| [Install](docs/OPERATIONS.md#install-dnscheck-from-a-checkout) | Infrastructure operators — source build, systemd and Compose |
+| [Configure](docs/OPERATIONS.md#configure) | Infrastructure operators — properties, env vars, database, scoped layout |
 | [Migrating to scoped ownership](docs/migration-scoped-ownership.md) | Operators upgrading from flat `zones/` / `keys/` layouts |
-| [Operator guide](docs/operator-guide.md) | DNS operators — web UI workflows |
+| [Operator guide](docs/USER_GUIDE.md#operator-guide) | DNS operators — web UI workflows |
 | [CLI](docs/cli.md) | Automation — `dnscheck reconcile ZONE --directory PATH`, cron, Docker |
 | [Desktop](dnscheck-fx/README.md) | JavaFX — edit zone definitions and reconcile one catalog entry |
 

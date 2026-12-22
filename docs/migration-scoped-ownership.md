@@ -127,6 +127,6 @@ Derived rights (personal folder owner, group members, global admin) do **not** n
 
 ## Related docs
 
-- [Configure](configure.md) — path layout and filename rules
+- [Configure](OPERATIONS.md#configure) — path layout and filename rules
 - [CLI](cli.md) — separate local `.domain` files, outside this service migration
-- [Operator guide](operator-guide.md) — UI workflows after migration
+- [Operator guide](USER_GUIDE.md#operator-guide) — UI workflows after migration

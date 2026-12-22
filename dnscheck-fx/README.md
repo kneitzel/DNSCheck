@@ -1,6 +1,6 @@
 # DNSCheck FX
 
-[Product handbook](../docs/README.md) · [File versus live updates](../docs/guide/editor.md) · [Recover a working session](../docs/guide/desktop.md)
+[Product handbook](../docs/README.md) · [File versus live updates](../docs/USER_GUIDE.md#desktop-record-changes) · [Recover a working session](../docs/USER_GUIDE.md#desktop-workspace-and-settings)
 
 A JavaFX desktop application for the zone catalog. It reads and writes the same zone definition files as the CLI, and it reconciles one catalog entry. It does not use the operator database or the HTTP API.
 
@@ -238,7 +238,7 @@ file intent and current live value/TTL. Choose **Edit** to enable its fields.
 **Type** from the dropdown. New records default to **A**. An existing record
 keeps its type until you choose another. For example, changing **A** to **AAAA**
 requires an IPv6 address. For a removal entry, the selected type limits which
-records the pattern can match. See [record changes](../docs/guide/editor.md)
+records the pattern can match. See [record changes](../docs/USER_GUIDE.md#desktop-record-changes)
 for numeric types and validation errors.
 
 There are independent checkboxes for:

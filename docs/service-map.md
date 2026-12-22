@@ -1,6 +1,6 @@
 # Service integration map
 
-[Handbook](README.md) · [API verification](guide/api.md) · [OpenAPI source](../dnscheck-service/src/main/resources/openapi.yml)
+[Handbook](README.md) · [API verification](USER_GUIDE.md#build-and-api-contracts) · [OpenAPI source](../dnscheck-service/src/main/resources/openapi.yml)
 
 The paths below are relative to `/api/v1`. The checked-in schema owns request fields, response types and errors. The service publishes the active document at `/api/v1/openapi.json`. Use the running version to resolve differences between deployments. Never record operator passwords, session cookies, recovery codes or key contents in diagnostics.
 
@@ -29,7 +29,7 @@ Only health in this table is public. Authenticate through [login](../dnscheck-se
 | Change enforcement | [Promotion](../dnscheck-service/src/main/resources/openapi.yml#L740) or [demotion](../dnscheck-service/src/main/resources/openapi.yml#L781) | Adjusts which values future runs protect. |
 | Persist a deletion rule | [Deletion markers](../dnscheck-service/src/main/resources/openapi.yml#L869) | The next live reconciliation can delete every matching value. Check the actual glob. |
 
-Review [MFA and recovery](guide/access.md), [personal key operations](../dnscheck-service/src/main/resources/openapi.yml#L176), [operator administration](../dnscheck-service/src/main/resources/openapi.yml#L993) and [group administration](../dnscheck-service/src/main/resources/openapi.yml#L1155) separately. Access to an owner folder and permission to download a group key are distinct.
+Review [MFA and recovery](USER_GUIDE.md#login-and-recovery), [personal key operations](../dnscheck-service/src/main/resources/openapi.yml#L176), [operator administration](../dnscheck-service/src/main/resources/openapi.yml#L993) and [group administration](../dnscheck-service/src/main/resources/openapi.yml#L1155) separately. Access to an owner folder and permission to download a group key are distinct.
 
 ## Failure triage
 

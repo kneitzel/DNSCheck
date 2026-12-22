@@ -8,4 +8,4 @@ Swagger UI is available in the dev profile only. Production serves the OpenAPI J
 
 Hand-written resource implementations satisfy the generated JAX-RS interfaces and delegate to `dnscheck-core` and service-layer services. The React UI calls the generated TypeScript client. The OpenAPI spec is reviewed in PRs; implementation drift is caught because the generated contracts must be satisfied on both server and client.
 
-Implementation note, 19 December 2026. The [generated interfaces and handwritten implementations](../guide/api.md) now cover zone management and login. The checked-in specification remains the source for both builds.
+Implementation note, 19 December 2026. The [generated interfaces and handwritten implementations](../USER_GUIDE.md#build-and-api-contracts) now cover zone management and login. The checked-in specification remains the source for both builds.
