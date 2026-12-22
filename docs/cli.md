@@ -1,6 +1,6 @@
 # CLI
 
-The examples use `dnscheck` as shorthand for [the Java launcher](install.md#build-the-service-and-cli). Always pass `--dry-run` for inspection. Omitting it enables live reconciliation.
+The examples use `dnscheck` as shorthand for [the Java launcher](OPERATIONS.md#build-the-service-and-cli). Always pass `--dry-run` for inspection. Omitting it enables live reconciliation.
 
 The CLI and [desktop](../dnscheck-fx/README.md) work directly on one local directory.
 They do not use service authentication, owner folders, or its separate zone/key directories.
